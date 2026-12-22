@@ -761,6 +761,23 @@ body:not(.guest) #set #set-x,body:not(.guest) #set .st-nav [data-t=sh],#set.sh .
 @media(max-width:760px){body.guest #app{padding-bottom:0!important}body.guest #xf{bottom:calc(16px + env(safe-area-inset-bottom))!important}}
 /* phone: no dark sliver or line above the bottom bar */
 @media(max-width:760px){body:not(.guest) #app{background:var(--card)}body:not(.guest) #bnav{border-top:0}}
+/* ---- floating rail, settings/shared cards, tile selection ---- */
+@media(min-width:761px){
+body:not(.guest) #app{padding-left:94px}
+body:not(.guest) #app #bnav{top:14px;bottom:14px;left:14px;width:80px;padding:10px 0}
+body:not(.guest) #app #set{top:14px;right:14px;bottom:14px;left:108px;background:var(--card)}
+body:not(.guest) #app #bnav button{justify-self:center;align-self:center;align-content:center;width:64px;height:60px;padding:0;gap:4px;border-radius:10px!important}
+body:not(.guest) #app #bnav button:last-child{margin-top:auto}
+body:not(.guest) #app #bnav button svg{width:56px;height:26px;padding:2px 0;background:none}
+body:not(.guest) #app #bnav button:hover{background:var(--panel2)}
+body:not(.guest) #app #bnav button[aria-selected=true]{background:var(--sel);color:var(--ink)}
+body:not(.guest) #app #bnav button[aria-selected=true] svg{color:var(--accent)}
+}
+/* phone: darker bottom bar, inset the root Drive title only */
+@media(max-width:760px){
+body:not(.guest) #app #bnav{background:var(--bg)}
+body:not(.guest) #app .mach-head:has(.crumbs):not(:has(#navbtn.bk,#upbtn)) h2{padding-left:13px}
+}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
