@@ -864,10 +864,6 @@ html dialog.auth-card.sx :is(legend,label){display:block;width:100%;padding:0;ma
 .sx-seg button{border:0;background:none;color:var(--mute);padding:8px 4px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer}
 .sx-seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 html dialog.auth-card.sx input{width:100%;box-sizing:border-box;font-size:14px;padding:11px 12px;border-radius:10px!important}
-.sx-meter{height:4px;margin:10px 0 0;border-radius:4px;background:var(--line);overflow:hidden}
-.sx-meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
-.sx-meter[data-n="1"] i{width:25%;background:#e5484d}.sx-meter[data-n="2"] i{width:50%;background:#f5a524}.sx-meter[data-n="3"] i{width:75%;background:#7cc04a}.sx-meter[data-n="4"] i{width:100%;background:#1db954}
-.sx-f small{display:block;min-height:18px;margin-top:6px;font-size:12px;color:var(--mute)}
 html dialog.auth-card.sx .err:empty{display:none}
 html dialog.auth-card.sx .rowb{justify-content:flex-end}
 html dialog.auth-card.sx .rowb .btn{flex:0 0 auto;padding:10px 18px;border-radius:10px!important;font-size:14px}
@@ -892,6 +888,27 @@ html body #set #st-tok{display:flex;flex-direction:column;gap:20px;max-width:440
 html body #set #st-tok input,html body #set #st-tok .btn{box-sizing:border-box;width:100%;max-width:none;height:48px;margin:0}
 /* share dialog: square edges everywhere, including the strength bar */
 html dialog.auth-card.sx:not(#_),html dialog.auth-card.sx:not(#_) *{border-radius:0!important}
+/* share dialog: same type, spacing and control height as settings */
+html dialog.auth-card.sx:not(#_),html dialog.auth-card.sx:not(#_) *{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+html dialog.auth-card.sx:not(#_){width:min(480px,92vw);border:1px solid var(--line)}
+html dialog.auth-card.sx:not(#_) .auth-head{padding:28px 28px 20px;border-bottom:1px solid var(--line);text-align:left}
+html dialog.auth-card.sx:not(#_) .auth-head h1{font-size:20px;margin:0}
+html dialog.auth-card.sx:not(#_) .auth-head p{margin:8px 0 0;font-size:13px;color:var(--mute)}
+html dialog.auth-card.sx:not(#_) form.stack{gap:24px;padding:24px 28px 28px}
+html dialog.auth-card.sx:not(#_) :is(legend,label){margin:0 0 12px;font-size:13px;color:var(--mute)}
+html dialog.auth-card.sx:not(#_) label span{margin-left:8px;opacity:.7}
+html dialog.auth-card.sx:not(#_) .sx-seg{gap:8px;padding:0;background:none;border:0}
+html dialog.auth-card.sx:not(#_) .sx-seg button{height:44px;padding:0;background:var(--bg);border:1px solid var(--line);box-shadow:none;font-size:13px}
+html dialog.auth-card.sx:not(#_) .sx-seg button:hover{border-color:var(--accent);color:var(--ink)}
+html dialog.auth-card.sx:not(#_) .sx-seg button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
+html[data-skin]:not([data-skin=default]):not([data-skin=latte]):not([data-skin=gruvlight]) dialog.auth-card.sx:not(#_) .sx-seg button[aria-pressed=true]{color:var(--bg)}
+html dialog.auth-card.sx:not(#_) input{height:48px;padding:0 14px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+html dialog.auth-card.sx:not(#_) input:focus{outline:none;border-color:var(--accent)}
+html dialog.auth-card.sx:not(#_) .rowb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+html dialog.auth-card.sx:not(#_) :is(.rowb,.sx-res) .btn{height:48px;padding:0 16px;font-size:14px;font-weight:700}
+html dialog.auth-card.sx:not(#_) .sx-link{flex-direction:column;align-items:stretch;gap:12px;padding:0;background:none;border:0}
+html dialog.auth-card.sx:not(#_) .sx-link span{flex:none;padding:14px;background:var(--bg);border:1px solid var(--line)}
+html dialog.auth-card.sx:not(#_) .sx-res .sx-pwc{align-self:stretch}
 </style>
 </head><body>
 
@@ -1951,16 +1968,16 @@ async function makeShare(id,hours,pw){
   return link}
 function shareDialog(id){
   const file=id[0]==='d',name=file?DENT.get(id).m.n:ROOT.dfold[id].n;
-  const d=dlg('Share '+(file?'file':'folder'),`<fieldset class="sx-f"><legend>Link expires after</legend><div class="sx-seg">${[[1,'1 hour'],[24,'1 day'],[168,'7 days'],[720,'30 days']].map(([h,t])=>`<button type="button" data-h="${h}" aria-pressed="${h===24}">${t}</button>`).join('')}</div></fieldset>
-  <div class="sx-f"><label for="sx-pw">Password <span>Optional</span></label><input id="sx-pw" type="text" data-pw data-paste="1" autocomplete="off" spellcheck="false" placeholder="Any length"><div class="sx-meter" data-n="0"><i></i></div><small aria-live="polite"></small></div>`);
+  const d=dlg('Share '+(file?'file':'folder'),`<fieldset class="sx-f"><legend>Link expires after</legend><div class="sx-seg">${[[1,'1 hour'],[24,'1 day'],[168,'7 days'],[720,'30 days']].map(([h,t])=>`<button type="button" data-h="${h}" aria-pressed="${h===24}"${h===24?' autofocus':''}>${t}</button>`).join('')}</div></fieldset>
+  <div class="sx-f"><label for="sx-pw">Password <span>Optional</span></label><input id="sx-pw" type="text" data-pw data-paste="1" autocomplete="off" spellcheck="false" placeholder="Enter a password"></div>`);
   d.classList.add('sx');
-  const f=d.querySelector('form'),er=d.querySelector('.err'),close=d.querySelector('[data-x]'),inp=f.querySelector('input'),meter=f.querySelector('.sx-meter'),out=f.querySelector('small');
+  const f=d.querySelector('form'),er=d.querySelector('.err'),close=d.querySelector('[data-x]'),inp=f.querySelector('input');
   const sub=document.createElement('p');sub.textContent=name;d.querySelector('.auth-head').append(sub);
   close.textContent='Cancel';
   const b=document.createElement('button');b.type='submit';b.className='btn primary';b.textContent='Create link';close.after(b);
   let link='',hours=24;
   if(!(window.CSS&&(CSS.supports('-webkit-text-security','disc')||CSS.supports('text-security','disc'))))inp.type='password';
-  inp.oninput=()=>{const[n,t]=strength(inp.value);meter.dataset.n=n;out.textContent=inp.value?'Password strength: '+t.toLowerCase():'';er.textContent=''};
+  inp.oninput=()=>{er.textContent=''};
   f.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{hours=+x.dataset.h;f.querySelectorAll('[data-h]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
   const copy=async(btn,text)=>{try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}catch{er.textContent='Copy was blocked by the browser. Allow clipboard access and try again.'}};
   f.onsubmit=async ev=>{ev.preventDefault();if(link)return;
