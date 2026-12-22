@@ -789,10 +789,9 @@ body:not(.guest) #app #side{background:var(--card);padding:14px 8px}
 }
 
 /* ---- minimal icon-only navigation: outline at rest, solid when selected ---- */
-html body:not(.guest) #app #bnav button{display:grid;place-items:center;align-content:center;justify-self:center;width:52px;height:52px;padding:0;border-radius:16px!important;background:none;color:var(--mute);cursor:pointer;transition:color .15s,background .15s}
+html body:not(.guest) #app #bnav button{display:grid;place-items:center;align-content:center;justify-self:center;width:52px;height:52px;padding:0;border-radius:0!important;background:none;color:var(--mute);cursor:pointer;transition:color .15s,background .15s}
 html body:not(.guest) #app #bnav button svg{width:25px;height:25px;padding:0;background:none;border-radius:0!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 #bnav .f{display:none;fill:currentColor}
-#bnav [data-n=s] .f{fill:none;stroke-width:2.5}
 #bnav [aria-selected=true] .o{display:none}
 #bnav [aria-selected=true] .f{display:inline}
 html body:not(.guest) #app #bnav button:hover{color:var(--ink);background:var(--panel2)}
@@ -803,6 +802,14 @@ html body:not(.guest) #app #bnav button[aria-selected=true]{color:var(--ink);bac
 /* phone: whole top strip in the same colour as the bottom bar */
 @media(max-width:760px){html body #app .topbar{background:color-mix(in srgb,var(--card) 50%,var(--bg))!important}
   html body #app .body{padding-top:12px!important}}
+</style><style>
+/* Type column (laptop) and Info block (phone menu) */
+#app .dr>.dt{font-size:14.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .dwrap.v-grid .dr>.dt{display:none}
+@media(min-width:761px){html body #app .dwrap:not(.v-grid) .dr:has(>.dt){grid-template-columns:minmax(0,1fr) 90px 110px 160px 44px}}
+@media(max-width:760px){html body #app .dwrap .dr>.dt{display:none}}
+#ctx .ctx-i{display:flex;justify-content:space-between;gap:18px;padding:4px 12px;font-size:12px}
+#ctx .ctx-i span{opacity:.65}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1479,7 +1486,7 @@ const newFolder=async()=>{closePops();document.body.classList.remove('nav-open')
   const p=dcur;let l=w.querySelector('.dlist'),made=false;
   if(!l){const em=w.querySelector('.empty');if(em)em.remove();l=document.createElement('div');l.className='dlist';w.append(l);made=true}
   const row=document.createElement('div');row.className='dr dr-new';
-  row.innerHTML=icFolder().replace('<svg','<svg')+'';row.innerHTML='<span class="dn">'+icFolder()+'<span></span></span><span class="ds"></span><span class="dd"></span><span></span>';
+  row.innerHTML=icFolder().replace('<svg','<svg')+'';row.innerHTML='<span class="dn">'+icFolder()+'<span></span></span><span class="dt">Folder</span><span class="ds"></span><span class="dd"></span><span></span>';
   l.prepend(row);l.scrollTop=0;
   const sp=row.querySelector('.dn>span'),n=await inlineEdit(sp,lbl);
   if(!n){row.remove();if(made)build(true);return}
@@ -1546,8 +1553,8 @@ async function buildDrive(keep){
   if(cur){$('kb').onclick=e=>{e.stopPropagation();closePops($('km'));$('km').classList.toggle('hidden')};$('k-ren').onclick=()=>renameItem(dcur);$('k-sh').onclick=()=>act(()=>shareDialog(dcur));
     $('k-del').onclick=()=>delDrive([dcur],ROOT.dfold[dcur].p)}
   const arrow=k=>k==='n'?'':dsort.k===k?(dsort.d>0?' ▲':' ▼'):'';
-  $('main').innerHTML=`<div class="dwrap v-${dview}"><div class="dh"><button data-k="n" type="button">Name${arrow('n')}</button><button data-k="s" type="button">Size${arrow('s')}</button><button data-k="d" type="button">Modified${arrow('d')}</button><span></span></div>`+
-    (rows.length?'<div class="dlist">'+rows.map(r=>`<div class="dr${dsel.has(r.id)?' sel':''}" data-id="${r.id}"><span class="dn">${r.dir?icFolder(r.id):icFile(r.e)}<span>${esc(r.n)}</span></span><span class="ds">${r.dir?fmt(0):fmt(r.s)}</span><span class="dd">${r.d?new Date(r.d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}</span><span><button class="dl1" type="button" title="More" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button></span></div>`).join('')+'</div>':
+  $('main').innerHTML=`<div class="dwrap v-${dview}"><div class="dh"><button data-k="n" type="button">Name${arrow('n')}</button><span>Type</span><button data-k="s" type="button">Size${arrow('s')}</button><button data-k="d" type="button">Modified${arrow('d')}</button><span></span></div>`+
+    (rows.length?'<div class="dlist">'+rows.map(r=>`<div class="dr${dsel.has(r.id)?' sel':''}" data-id="${r.id}"><span class="dn">${r.dir?icFolder(r.id):icFile(r.e)}<span>${esc(r.n)}</span></span><span class="dt">${r.dir?'Folder':esc(xtype(r.n))}</span><span class="ds">${r.dir?fmt(0):fmt(r.s)}</span><span class="dd">${r.d?new Date(r.d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}</span><span><button class="dl1" type="button" title="More" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button></span></div>`).join('')+'</div>':
     '<div class="empty"><b>'+(cur?'This folder is empty':'Your drive is empty')+'</b>Upload files, upload a folder, or drop files anywhere on this page. Large files are split into encrypted 24 MB chunks.</div>')+'</div>';
   $('main').querySelectorAll('.dh button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;dsort=dsort.k===k?{k,d:-dsort.d}:{k,d:1};build(true)});
   $('main').querySelectorAll('.dr').forEach(r=>{const id=r.dataset.id;let lp=0,lpd=false;
@@ -1576,10 +1583,16 @@ function rangeD(id){const a=DROWS.indexOf(danchor),b=DROWS.indexOf(id);if(a<0||b
 const clearD=()=>{dsel.clear();danchor=null;syncD();renderDBar()};
 const syncD=()=>document.querySelectorAll('.dr').forEach(r=>r.classList.toggle('sel',dsel.has(r.dataset.id)));
 function renderDBar(){const b=$('bar');if(b)b.classList.add('hidden');closeCtx()}
+/* file type, and the Info block in the phone's three-dot menu */
+const xtype=n=>{const i=n.lastIndexOf('.'),x=n.slice(i+1);return i>0&&x&&x.length<=8?x.toUpperCase():'File'};
+const infoRows=a=>'<hr><div class="ctx-h">Info</div>'+a.map(([k,v])=>`<div class="ctx-i"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+const dayOf=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'-';
+function infoOf(id){if(id[0]==='d'){const e=DENT.get(id);return e?infoRows([['Type',xtype(e.m.n)],['Size',fmt(e.m.s)],['Modified',dayOf(e.m.d)]]):''}
+  const f=ROOT.dfold[id];return f?infoRows([['Type','Folder'],['Modified',dayOf(f.c)]]):''}
 const closeCtx=()=>{const m=document.getElementById('ctx');if(m)m.remove()};
 function ctxMenu(x,y){closeCtx();const n=dsel.size;if(!n)return;const ids=[...dsel],one=n===1?ids[0]:null;
   const m=document.createElement('div');m.id='ctx';m.className='pop';m.setAttribute('role','menu');
-  m.innerHTML=`<div class="ctx-h">${n} selected</div><button type="button" data-a="dl" ${one&&one[0]==='d'?'':'disabled'}>Download</button><button type="button" data-a="sh" ${one?'':'disabled'}>Share link</button><button type="button" data-a="ren" ${one?'':'disabled'}>Rename</button><button type="button" data-a="mv">Move</button><hr><button type="button" data-a="all">Select all</button><button type="button" data-a="clr">Clear selection</button><hr><button type="button" class="d" data-a="del">Delete</button>`;
+  m.innerHTML=`<div class="ctx-h">${n} selected</div><button type="button" data-a="dl" ${one&&one[0]==='d'?'':'disabled'}>Download</button><button type="button" data-a="sh" ${one?'':'disabled'}>Share link</button><button type="button" data-a="ren" ${one?'':'disabled'}>Rename</button><button type="button" data-a="mv">Move</button><hr><button type="button" data-a="all">Select all</button><button type="button" data-a="clr">Clear selection</button><hr><button type="button" class="d" data-a="del">Delete</button>`+(MOB()&&one?infoOf(one):'');
   $('app').append(m);m._t=Date.now();
   const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
   m.addEventListener('click',e=>e.stopPropagation());m.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1835,15 +1848,15 @@ function sharedDrive(man,exp){
     $('head').innerHTML=`<div class="mach-head"><div style="min-width:0"><h2>${esc(folder?(cwd?name(cwd):man.n):'Shared file')}</h2><div class="sub"><div class="crumbs">${trail.map(([p,n],i)=>`<button type="button" class="crumb${i===trail.length-1?' cur':''}" data-c="${esc(p)}">${esc(n)}</button>`).join('<i class="sep">/</i>')}</div><span class="cnt">Link expires ${new Date(exp).toLocaleString()}</span></div></div></div>`;
     if(cwd){const u=document.createElement('button');u.type='button';u.id='upbtn';u.className='btn';u.setAttribute('aria-label','Back');u.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';u.onclick=()=>draw(parent(cwd));$('head').firstElementChild.prepend(u)}
     $('head').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>draw(b.dataset.c));
-    const row=(key,icon,n,size,d)=>`<div class="dr" data-key="${esc(key)}"><span class="dn">${icon}<span>${esc(n)}</span></span><span class="ds">${size}</span><span class="dd">${d}</span><span>${key.startsWith('/')?'':`<button class="dl1" type="button" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button>`}</span></div>`;
-    $('main').innerHTML='<div class="dwrap v-list"><div class="dh"><button type="button">Name</button><button type="button">Size</button><button type="button">Modified</button><span></span></div>'+
+    const row=(key,icon,n,size,d)=>`<div class="dr" data-key="${esc(key)}"><span class="dn">${icon}<span>${esc(n)}</span></span><span class="dt">${key.startsWith('/')?'Folder':esc(xtype(n))}</span><span class="ds">${size}</span><span class="dd">${d}</span><span>${key.startsWith('/')?'':`<button class="dl1" type="button" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button>`}</span></div>`;
+    $('main').innerHTML='<div class="dwrap v-list"><div class="dh"><button type="button">Name</button><span>Type</span><button type="button">Size</button><button type="button">Modified</button><span></span></div>'+
       (sub.length+here.length?'<div class="dlist">'+sub.map(p=>row('/'+p,icFolder(),name(p),'','')).join('')+here.map(e=>row(e.tag,icFile(e),e.m.n,fmt(e.m.s),day(e.m.d))).join('')+'</div>':'<div class="empty"><b>This folder is empty</b></div>')+'</div>';
     $('main').querySelectorAll('.dr').forEach(r=>{const k=r.dataset.key;
       r.onclick=()=>k.startsWith('/')?draw(k.slice(1)):openFile(DENT.get(k));
       const b=r.querySelector('.dl1');if(b)b.onclick=ev=>{ev.stopPropagation();closeCtx();
-        const m=document.createElement('div');m.id='ctx';m.className='pop';m.innerHTML='<button type="button">Open</button><button type="button">Download</button>';$('app').append(m);m._t=Date.now();
+        const m=document.createElement('div');m.id='ctx';m.className='pop';m.innerHTML='<button type="button">Open</button><button type="button">Download</button>';{const e=DENT.get(k);if(MOB())m.insertAdjacentHTML('beforeend',infoRows([['Type',xtype(e.m.n)],['Size',fmt(e.m.s)],['Modified',dayOf(e.m.d)]]))}$('app').append(m);m._t=Date.now();
         const q=b.getBoundingClientRect();m.style.left=Math.max(8,q.right-m.offsetWidth)+'px';m.style.top=Math.max(8,Math.min(q.bottom+4,innerHeight-m.offsetHeight-8))+'px';
-        const[o,dl]=m.children;o.onclick=()=>{closeCtx();openFile(DENT.get(k))};dl.onclick=()=>{closeCtx();dlFile(DENT.get(k))}}});
+        const[o,dl]=m.querySelectorAll('button');o.onclick=()=>{closeCtx();openFile(DENT.get(k))};dl.onclick=()=>{closeCtx();dlFile(DENT.get(k))}}});
     fitDList()};
   draw('')}
 
@@ -1867,7 +1880,7 @@ async function openShare(){
     f.onsubmit=async ev=>{ev.preventDefault();er.textContent='Opening…';try{await show(box.querySelector('input').value)}catch(x){er.textContent=x.message}};
   }catch(x){er.textContent=x.message;box.textContent=''}}
 const MOB=()=>matchMedia('(max-width:760px)').matches;
-{const I={d:'<g class="o"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.25 1.6.7L12.3 7.5h6.2A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z"/></g><g class="f"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.25 1.6.7L12.3 7.5h6.2A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z"/></g>',p:'<g class="o"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="9" cy="9" r="1.6"/><path d="M20.5 15l-3.2-3.2a2 2 0 0 0-2.8 0L6 20.2"/></g><g class="f"><path fill-rule="evenodd" stroke="none" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm1 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3 12h13.2l.3-.5v-3l-3-3a1.5 1.5 0 0 0-2.1 0z"/></g>',s:'<g class="o"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g><g class="f"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>',g:'<g class="o"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="f"><path fill-rule="evenodd" d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></g>'};
+{const I={d:'<g class="o"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.25 1.6.7L12.3 7.5h6.2A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z"/></g><g class="f"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.25 1.6.7L12.3 7.5h6.2A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z"/></g>',p:'<g class="o"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="9" cy="9" r="1.6"/><path d="M20.5 15l-3.2-3.2a2 2 0 0 0-2.8 0L6 20.2"/></g><g class="f"><path fill-rule="evenodd" stroke="none" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm1 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3 12h13.2l.3-.5v-3l-3-3a1.5 1.5 0 0 0-2.1 0z"/></g>',s:'<g class="o"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1z"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5h.5a4 4 0 0 1 4 4V20H18"/></g><g class="f"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1z"/><circle cx="17" cy="9" r="2.5"/><path d="M17.3 14h.2a4.5 4.5 0 0 1 4.500 4.500V20.500h-4.700z"/></g>',g:'<g class="o"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="f"><path fill-rule="evenodd" d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></g>'};
   const n=document.createElement('nav');n.id='bnav';n.innerHTML=[['d','Drive'],['p','Photos'],['s','Shared'],['g','Settings']].map(([k,t])=>`<button type="button" data-n="${k}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg></button>`).join('');$('app').append(n);
   new MutationObserver(()=>{if($('set').classList.contains('hidden'))mark(space==='photos'?'p':'d')}).observe($('set'),{attributes:true,attributeFilter:['class']});
   const mark=k=>n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.n===k));mark('d');
