@@ -1980,6 +1980,10 @@ const MOB=()=>matchMedia('(max-width:760px)').matches;
     if(k==='s'||k==='g'){set.classList.toggle('sh',k==='s');setTab(k==='s'?'sh':'acc');set.classList.remove('hidden');return mark(k)}
     set.classList.add('hidden');const s=k==='p'?'photos':'drive';
     if(space!==s)await setSpace(s);else if(s==='drive')await setFolder('');mark(space==='photos'?'p':'d')}}
+/* original multicolour icons for the Drive and Photos tabs */
+{const art={d:'<path fill="#2b7de0" stroke="none" d="M3 6.500A2 2 0 0 1 5 4.500h4l2.500 2.500H19a2 2 0 0 1 2 2v3H3z"/><rect fill="#fff3c4" stroke="none" x="5.500" y="8.500" width="13" height="7" rx="1"/><path fill="#4aa8ff" stroke="none" d="M3 11.500h18v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+p:'<rect fill="#8b6cf0" stroke="none" x="6" y="3" width="15" height="14" rx="3" opacity=".75"/><rect fill="#ff6f91" stroke="none" x="3" y="6" width="15" height="15" rx="3"/><circle fill="#ffe27a" stroke="none" cx="8" cy="11" r="2"/><path fill="#fff" stroke="none" d="M4.500 19l4.500-4.500 2.500 2.500 2-2 3.500 4z"/>'};
+for(const k in art){const v=document.querySelector(`#bnav button[data-n="${k}"] svg`);if(v)v.innerHTML=art[k]}}
 /* stay signed in on this device until Log out */
 function sess(mode,fn){return new Promise((res,rej)=>{const o=indexedDB.open('gphotos-session',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>rej(o.error);
   o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{o.result.close();res(r.result)};t.onerror=()=>rej(t.error)}})}
