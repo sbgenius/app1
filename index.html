@@ -819,6 +819,11 @@ html body:not(.guest) #app #bnav button[aria-selected=true]{color:var(--ink);bac
 @media(max-width:760px){html body #app .dwrap .dr>.dt{display:none}}
 #ctx .ctx-i{display:flex;justify-content:space-between;gap:18px;padding:4px 12px;font-size:12px}
 #ctx .ctx-i span{opacity:.65}
+/* coloured bottom-bar icons: same shapes, one colour per tab */
+#app #bnav button[data-n="d"]{color:#3b9dff!important}#app #bnav button[data-n="d"][aria-selected=true]{background:#3b9dff29!important}
+#app #bnav button[data-n="p"]{color:#ff5c8a!important}#app #bnav button[data-n="p"][aria-selected=true]{background:#ff5c8a29!important}
+#app #bnav button[data-n="s"]{color:#2fd27a!important}#app #bnav button[data-n="s"][aria-selected=true]{background:#2fd27a29!important}
+#app #bnav button[data-n="g"]{color:#ffb02e!important}#app #bnav button[data-n="g"][aria-selected=true]{background:#ffb02e29!important}
 /* phone: no page zoom, lighter top bar */
 html,body{touch-action:pan-x pan-y}
 @media(max-width:760px){
