@@ -909,6 +909,15 @@ html dialog.auth-card.sx:not(#_) :is(.rowb,.sx-res) .btn{height:48px;padding:0 1
 html dialog.auth-card.sx:not(#_) .sx-link{flex-direction:column;align-items:stretch;gap:12px;padding:0;background:none;border:0}
 html dialog.auth-card.sx:not(#_) .sx-link span{flex:none;padding:14px;background:var(--bg);border:1px solid var(--line)}
 html dialog.auth-card.sx:not(#_) .sx-res .sx-pwc{align-self:stretch}
+/* share result: link and copy button on one row */
+html dialog.auth-card.sx:not(#_) .sx-link{flex-direction:row;align-items:stretch;gap:8px}
+html dialog.auth-card.sx:not(#_) .sx-link span{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 12px;line-height:42px}
+html dialog.auth-card.sx:not(#_) .sx-res .sx-link .btn{flex:0 0 auto;width:auto!important;height:44px;padding:0 18px}
+/* shared page: one left edge for the title, expiry line and list */
+html body.guest #app .mach-head .sub{padding:0!important;background:none!important;min-height:0}
+@media(max-width:760px){html body.guest #app #main{padding-left:12px!important;padding-right:12px!important}}
+html body.guest #app .crumbs:empty{display:none}
+html body.guest #app .crumbs .crumb:first-child{padding-left:0}
 </style>
 </head><body>
 
@@ -1986,7 +1995,7 @@ function shareDialog(id){
       f.querySelectorAll('.sx-f').forEach(x=>x.remove());b.remove();close.textContent='Done';
       d.querySelector('h1').textContent='Link created';
       const r=document.createElement('div');r.className='sx-res';
-      r.innerHTML=`<div class="sx-link"><span></span><button type="button" class="btn primary">Copy link</button></div><dl><div><dt>Expires</dt><dd></dd></div><div><dt>Access</dt><dd>${pw?'Password required':'Anyone with the link'}</dd></div></dl>`;
+      r.innerHTML=`<div class="sx-link"><span></span><button type="button" class="btn primary">Copy</button></div><dl><div><dt>Expires</dt><dd></dd></div><div><dt>Access</dt><dd>${pw?'Password required':'Anyone with the link'}</dd></div></dl>`;
       r.querySelector('span').textContent=link;
       r.querySelector('dd').textContent=new Date(Date.now()+hours*3600000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
       const c=r.querySelector('button');c.onclick=()=>copy(c,link);
@@ -2065,7 +2074,7 @@ function sharedDrive(man,exp){
     if(cwd){const u=document.createElement('button');u.type='button';u.id='upbtn';u.className='btn';u.setAttribute('aria-label','Back');u.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';u.onclick=()=>draw(parent(cwd));$('head').firstElementChild.prepend(u)}
     $('head').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>draw(b.dataset.c));
     const row=(key,icon,n,size,d)=>`<div class="dr" data-key="${esc(key)}"><span class="dn">${icon}<span>${esc(n)}</span></span><span class="dt">${key.startsWith('/')?'Folder':esc(xtype(n))}</span><span class="ds">${size}</span><span class="dd">${d}</span><span>${key.startsWith('/')?'':`<button class="dl1" type="button" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button>`}</span></div>`;
-    $('main').innerHTML='<div class="dwrap v-list"><div class="dh"><button type="button">Name</button><span>Type</span><button type="button">Size</button><button type="button">Modified</button><span></span></div>'+
+    $('main').innerHTML='<div class="dwrap v-compact"><div class="dh"><button type="button">Name</button><span>Type</span><button type="button">Size</button><button type="button">Modified</button><span></span></div>'+
       (sub.length+here.length?'<div class="dlist">'+sub.map(p=>row('/'+p,icFolder(),name(p),'','')).join('')+here.map(e=>row(e.tag,icFile(e),e.m.n,fmt(e.m.s),day(e.m.d))).join('')+'</div>':'<div class="empty"><b>This folder is empty</b></div>')+'</div>';
     $('main').querySelectorAll('.dr').forEach(r=>{const k=r.dataset.key;
       r.onclick=()=>k.startsWith('/')?draw(k.slice(1)):openFile(DENT.get(k));
