@@ -753,6 +753,14 @@ body:not(.guest) #set #set-x,body:not(.guest) #set .st-nav [data-t=sh],#set.sh .
 #app #head #navbtn.bk,#app #head #upbtn{display:inline-flex;align-items:center;justify-content:center}
 #app .mach-head:has(.crumbs) h2{line-height:44px}
 }
+/* ---- rail edge + rounded selection; no tile behind phone list icons ---- */
+@media(min-width:761px){body:not(.guest) #bnav{border-right:0}}
+#bnav svg,#app #bnav svg{border-radius:10px!important}
+@media(max-width:760px){#app .dwrap:not(.v-grid) .dr>.dn>svg{width:26px!important;height:26px!important;margin-top:-13px;left:17px;padding:0;background:none}}
+/* shared links have no bottom bar, so reserve no room for it */
+@media(max-width:760px){body.guest #app{padding-bottom:0!important}body.guest #xf{bottom:calc(16px + env(safe-area-inset-bottom))!important}}
+/* phone: no dark sliver or line above the bottom bar */
+@media(max-width:760px){body:not(.guest) #app{background:var(--card)}body:not(.guest) #bnav{border-top:0}}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">

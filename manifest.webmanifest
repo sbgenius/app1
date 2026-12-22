@@ -1,7 +1,6 @@
 {
  "name": "gphotos",
  "short_name": "gphotos",
- "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
