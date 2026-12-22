@@ -725,6 +725,34 @@ body:not(.guest) #bnav{display:grid;grid-template-columns:repeat(4,1fr);position
 #app .dwrap.v-grid .dr>.ds,#app .dwrap.v-grid .dr>.dd,#app .dwrap.v-grid .dh{display:none!important}
 }
 @media(max-width:760px){body #lb{z-index:45}body #dv{z-index:46}}
+/* ---- single drive: wide screens get the nav as a left rail ---- */
+@media(min-width:761px){
+body:not(.guest) #app{padding-left:88px}
+body:not(.guest) #bnav{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;bottom:0;left:0;width:88px;z-index:28;padding:14px 0;background:var(--card);border-right:1px solid var(--line)}
+#bnav button{display:grid;justify-items:center;gap:2px;padding:6px 0;border:0;background:none;color:var(--mute);font:600 12px var(--font);cursor:pointer}
+#bnav button:last-child{margin-top:auto}
+#bnav svg{width:56px;height:30px;padding:4px 0}
+#bnav button:hover,#bnav [aria-selected=true]{color:var(--ink)}
+#bnav button:hover svg{background:var(--panel2)}
+#bnav [aria-selected=true] svg{background:var(--sel)}
+/* the sidebar only holds photo albums now; Drive uses the full width */
+#app #side .spaces,#app #side .acct{display:none}
+#app:has(#sp-d[aria-selected=true]) #side{display:none}
+#app:has(#sp-d[aria-selected=true]) .split{grid-template-columns:minmax(0,1fr)}
+body:not(.guest) #set{left:88px;z-index:36}
+body:not(.guest) #set #set-x,body:not(.guest) #set .st-nav [data-t=sh],#set.sh .st-nav,#set.sh .st-top{display:none}
+#set.sh .st-wrap{grid-template-columns:minmax(0,1fr)}
+}
+/* ---- phone: centred + button, compact back arrow ---- */
+@media(max-width:760px){
+#app #head #nbtn,#app #head #bup{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;padding:0!important;border:0;border-radius:16px!important}
+#app #nbtn,#app #bup{display:flex!important;align-items:center;justify-content:center}
+#app #nbtn::before,#app #bup::before{content:'';width:22px;height:22px;background:linear-gradient(#fff,#fff) center/100% 2.5px no-repeat,linear-gradient(#fff,#fff) center/2.5px 100% no-repeat}
+#app #head #navbtn.bk,#app #head #upbtn{width:32px;min-width:32px;padding:0;margin-left:-4px;background:none}
+#app .mach-head:has(.crumbs){gap:4px}
+#app #head #navbtn.bk,#app #head #upbtn{display:inline-flex;align-items:center;justify-content:center}
+#app .mach-head:has(.crumbs) h2{line-height:44px}
+}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1330,7 +1358,6 @@ async function upFile(f,p,tr){
     return{tag:'d'+hex(rand(8)),r:tag,c:n,k:b64(raw),m:{n:f.name,s:f.size,t:f.type||'',d:f.lastModified||Date.now(),p}}}
   catch(e){tr.end(e.message==='cancelled'?'Cancelled':e.message,0);if(rel)purge(tag);throw e}}
 async function uploadDrive(items){
-  if(items.some(i=>!i.p)){toast('Open a drive first. Files can only be uploaded inside a drive.',5000);items=items.filter(i=>i.p)}
   if(!ROOT||!items.length||!canUp('drive'))return;lockUp('drive');
   const q=[...items],pend=[];let fail=0;q.forEach(it=>it.tr=xf.add(it.f.name,it.f.size,'up'));
   const flush=async()=>{if(!pend.length)return;const es=pend.splice(0);await act(()=>txn(({addDSeg})=>addDSeg(es)))};
@@ -1344,7 +1371,7 @@ async function mkDirs(base,paths){const m={};
   await txn(({root})=>{for(const p of paths){let par=base,acc='';for(const part of p.split('/')){acc+='/'+part;
     if(!m[acc]){let id=Object.keys(root.dfold).find(k=>root.dfold[k].p===par&&root.dfold[k].n===part);if(!id){id='f'+hex(rand(6));root.dfold[id]={n:part,p:par,c:Date.now()}}m[acc]=id}par=m[acc]}}});return m}
 $('dfile').onchange=e=>{uploadDrive([...e.target.files].map(f=>({f,p:dcur})));e.target.value=''};
-$('dfolder').onchange=async e=>{const fs=[...e.target.files],base=dcur;e.target.value='';if(!fs.length||!canUp('drive'))return;if(!base){toast('Open a drive first.',4000);return}
+$('dfolder').onchange=async e=>{const fs=[...e.target.files],base=dcur;e.target.value='';if(!fs.length||!canUp('drive'))return;
   const dir=f=>f.webkitRelativePath.split('/').slice(0,-1).join('/');
   await act(async()=>{const m=await mkDirs(base,[...new Set(fs.map(dir))]);await uploadDrive(fs.map(f=>({f,p:m['/'+dir(f)]})))})};
 
@@ -1364,9 +1391,9 @@ async function dlFile(e,get=dlBuf,prog){
   catch(x){if(w)await w.abort().catch(()=>{});tr.end(x.message==='cancelled'?'Cancelled':'Download failed',0)}}
 
 /* ---- folder / file actions ---- */
-function askMove(excl,foldersOnly){return new Promise(res=>{const d=$('d-move'),t=$('mv-t'),f=ROOT.dfold,rows=foldersOnly?[{id:'',n:'Drives (top level)',dp:0}]:[];
+function askMove(excl){return new Promise(res=>{const d=$('d-move'),t=$('mv-t'),f=ROOT.dfold,rows=[{id:'',n:'Drive',dp:0}];
   const walk=(p,dp)=>Object.entries(f).filter(([id,x])=>x.p===p&&!excl.has(id)).sort((a,b)=>a[1].n.localeCompare(b[1].n)).forEach(([id,x])=>{rows.push({id,n:x.n,dp});walk(id,dp+1)});
-  walk('',foldersOnly?1:0);let pick=(!foldersOnly&&dcur==='')?(rows[0]?rows[0].id:''):dcur;
+  walk('',1);let pick=dcur;
   const draw=()=>{t.innerHTML=rows.map(r=>`<button type="button" class="mt" role="option" data-id="${r.id}" aria-selected="${r.id===pick}" style="padding-left:${10+r.dp*20}px">${r.id===''?icDrive:icFolder()}<span>${esc(r.n)}</span>${r.id===dcur?'<small>current</small>':''}</button>`).join('');
     t.querySelectorAll('.mt').forEach(b=>b.onclick=()=>{pick=b.dataset.id;draw()})};
   draw();let c=false;const done=v=>{if(c)return;c=true;d.close();res(v)};
@@ -1397,8 +1424,7 @@ async function sideNew(label,icon,create){
   sp.textContent=n;row.classList.add('sn-ghost');
   try{await act(async()=>{await create(n)})}finally{row.remove()}}
 const newFolderDlg=async(label='New folder',p=dcur)=>{const n=await askName(label);if(!n)return;await act(async()=>{await txn(({root})=>{root.dfold['f'+hex(rand(6))]={n,p,c:Date.now()}});await reload(true)})};
-const newRepo=()=>sideNew('New drive',icRepo,async n=>{await txn(({root})=>{root.dfold['f'+hex(rand(6))]={n,p:'',c:Date.now()}});await reload(true)});
-const newFolder=async()=>{closePops();document.body.classList.remove('nav-open');const lbl=dcur===''?'New drive':'New folder';
+const newFolder=async()=>{closePops();document.body.classList.remove('nav-open');const lbl='New folder';
   const w=space==='drive'&&$('main').querySelector('.dwrap');if(!w||MOB())return newFolderDlg(lbl);
   const p=dcur;let l=w.querySelector('.dlist'),made=false;
   if(!l){const em=w.querySelector('.empty');if(em)em.remove();l=document.createElement('div');l.className='dlist';w.append(l);made=true}
@@ -1415,7 +1441,7 @@ async function renameItem(id){const f=id[0]==='f',e=f?null:DENT.get(id),cur0=f?R
   if(sp){const dot=!f&&cur0.lastIndexOf('.')>0?cur0.lastIndexOf('.'):0;n=await inlineEdit(sp,cur0,dot)}else n=await askName('Rename',cur0);
   if(!n||n===cur0)return;
   await act(async()=>{await txn(({root,addDSeg})=>f?(root.dfold[id]&&(root.dfold[id].n=n)):addDSeg([{...e,m:{...e.m,n}}]));await reload(true)})}
-async function moveItems(ids){const fol=ids.filter(i=>i[0]==='f'),c=await askMove(descOf(fol,ROOT.dfold),fol.length===ids.length);if(!c)return false;
+async function moveItems(ids){const fol=ids.filter(i=>i[0]==='f'),c=await askMove(descOf(fol,ROOT.dfold));if(!c)return false;
   return !!await act(async()=>{const src=dcur,tags=ids.filter(i=>i[0]==='d'&&DENT.has(i));
     await txn(async({root,addDSeg,old})=>{fol.forEach(i=>{if(root.dfold[i])root.dfold[i].p=c.p});
       if(tags.length&&c.p!==src){const m=await folderMap(root,src),mv=tags.filter(t=>m.has(t)).map(t=>m.get(t));
@@ -1451,37 +1477,28 @@ let fitCr=null;
 async function buildDrive(keep){
   const st=det.scrollTop,lst=(document.querySelector('.dwrap .dlist')||{}).scrollTop||0;if(dcur&&!ROOT.dfold[dcur])dcur='';
   const R=ROOT,f0=dcur;
-  if(f0!==''&&R.dsegs.some(s=>s.f===f0&&!SEGC.has(key(s))))$('main').innerHTML='<div class="empty">Loading&hellip;</div>';
-  let fm;try{fm=f0===''?new Map():await folderMap(R,f0)}   /* root = drives only; loose root files are ignored, so nothing is downloaded */
+  if(R.dsegs.some(s=>s.f===f0&&!SEGC.has(key(s))))$('main').innerHTML='<div class="empty">Loading&hellip;</div>';
+  let fm;try{fm=await folderMap(R,f0)}
   catch{if(f0===dcur&&space==='drive')$('main').innerHTML='<div class="empty"><b>Could not load this folder</b>Check your connection, then open the folder again.</div>';return}
   if(f0!==dcur||space!=='drive')return;DENT=fm;
   $('sp-p').setAttribute('aria-selected',false);$('sp-d').setAttribute('aria-selected',true);$('st').textContent='';
-  const F=ROOT.dfold,repos=Object.entries(F).filter(([,x])=>x.p==='').sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([id,x])=>({id,n:x.n}));
-  const topOf=id=>{while(id&&F[id]&&F[id].p!=='')id=F[id].p;return id},curRepo=topOf(dcur);
-  const ritem=(id,n,cur)=>`<button class="m-item rp" data-id="${id}" aria-current="${cur}">${icRepo}<div class="n">${esc(n)}</div></button>`;
-  $('list').innerHTML='<div class="grp">Drives</div>'+repos.map(r=>ritem(r.id,r.n,dcur!==''&&r.id===curRepo)).join('');
-  $('list').querySelectorAll('.m-item').forEach(b=>b.onclick=()=>{document.body.classList.remove('nav-open');setFolder(b.dataset.id)});
-  const fo=dcur===''?[]:Object.entries(F).filter(([,x])=>x.p===dcur).map(([id,x])=>({dir:1,id,n:x.n,d:x.c,s:0})),
+  const F=ROOT.dfold;$('list').innerHTML='';
+  const fo=Object.entries(F).filter(([,x])=>x.p===dcur).map(([id,x])=>({dir:1,id,n:x.n,d:x.c,s:0})),
     fi=[...DENT.values()].map(e=>({dir:0,id:e.tag,e,n:e.m.n,d:e.m.d,s:e.m.s})),
     cmp=(a,b)=>(dsort.k==='n'?a.n.localeCompare(b.n,undefined,{numeric:true}):a[dsort.k]-b[dsort.k])*dsort.d,rows=[...fo.sort(cmp),...fi.sort(cmp)];
   DROWS=rows.map(r=>r.id);const path=fpath(dcur),cur=path[path.length-1];
-  const CR=[...path],crumbsHtml=k=>(k>0?`<button class="crumb more" data-c="${CR[k-1].id}" type="button" title="${esc(CR.slice(0,k).map(c=>c.n).join(' / '))}">&hellip;</button><i class="sep">/</i>`:'')+CR.slice(k).map((c,i,a)=>`<button class="crumb${i===a.length-1?' cur':''}" data-c="${c.id}" type="button"${i===a.length-1?' aria-current="page"':''}>${esc(c.n)}</button>`).join('<i class="sep">/</i>');
-  $('head').innerHTML=`<div class="mach-head"><button class="btn" id="navbtn" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div style="min-width:0"><h2>${esc(path[0]?path[0].n:'Drives')}</h2><div class="sub"><div class="crumbs" id="crumbs">${crumbsHtml(0)}</div>${dcur===''?'':`<span class="cnt">${rows.length} item${rows.length==1?'':'s'}</span>`}</div></div><span class="sp"></span><div class="kebab-wrap"><button class="btn primary" id="nbtn" type="button" aria-haspopup="menu">New</button><div class="pop hidden" id="nmn"><button id="drepo" type="button">New drive</button>${dcur===''?'':'<button id="dnew" type="button">New folder</button><button id="dfo" type="button">Upload folder</button><button id="dup" type="button">Upload files</button>'}</div></div>`+
-    (cur?'<div class="kebab-wrap"><button class="btn" id="kb" type="button" aria-label="Folder options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></svg></button><div class="pop hidden" id="km"><button id="k-sh" type="button">Share link</button><button id="k-ren" type="button">Rename '+(F[cur.id].p===''?'drive':'folder')+'</button><button class="d" id="k-del" type="button">Delete '+(F[cur.id].p===''?'drive':'folder')+'</button></div></div>':'')+'</div>';
-  $('navbtn').onclick=()=>document.body.classList.add('nav-open');$('nbtn').onclick=e=>{e.stopPropagation();closePops($('nmn'));$('nmn').classList.toggle('hidden')};$('drepo').onclick=newRepo;if($('dnew')){$('dnew').onclick=newFolder;$('dup').onclick=()=>canUp('drive')&&$('dfile').click();$('dfo').onclick=()=>canUp('drive')&&$('dfolder').click()}
-  if(dcur===''){$('head').innerHTML='<div class="mach-head rh"><button class="btn" id="navbtn" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>';$('navbtn').onclick=()=>document.body.classList.add('nav-open')}
+  const CR=[{id:'',n:'Drive'},...path],crumbsHtml=k=>(k>0?`<button class="crumb more" data-c="${CR[k-1].id}" type="button" title="${esc(CR.slice(0,k).map(c=>c.n).join(' / '))}">&hellip;</button><i class="sep">/</i>`:'')+CR.slice(k).map((c,i,a)=>`<button class="crumb${i===a.length-1?' cur':''}" data-c="${c.id}" type="button"${i===a.length-1?' aria-current="page"':''}>${esc(c.n)}</button>`).join('<i class="sep">/</i>');
+  $('head').innerHTML=`<div class="mach-head"><button class="btn" id="navbtn" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div style="min-width:0"><h2>${esc(cur?cur.n:'Drive')}</h2><div class="sub"><div class="crumbs" id="crumbs">${crumbsHtml(0)}</div><span class="cnt">${rows.length} item${rows.length==1?'':'s'}</span></div></div><span class="sp"></span><div class="kebab-wrap"><button class="btn primary" id="nbtn" type="button" aria-haspopup="menu">New</button><div class="pop hidden" id="nmn"><button id="dnew" type="button">New folder</button><button id="dfo" type="button">Upload folder</button><button id="dup" type="button">Upload files</button></div></div>`+
+    (cur?'<div class="kebab-wrap"><button class="btn" id="kb" type="button" aria-label="Folder options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></svg></button><div class="pop hidden" id="km"><button id="k-sh" type="button">Share link</button><button id="k-ren" type="button">Rename folder</button><button class="d" id="k-del" type="button">Delete folder</button></div></div>':'')+'</div>';
+  $('navbtn').onclick=()=>document.body.classList.add('nav-open');$('nbtn').onclick=e=>{e.stopPropagation();closePops($('nmn'));$('nmn').classList.toggle('hidden')};$('dnew').onclick=newFolder;$('dup').onclick=()=>canUp('drive')&&$('dfile').click();$('dfo').onclick=()=>canUp('drive')&&$('dfolder').click();
   fitCr=()=>{const box=$('crumbs');if(!box)return;let k=0;box.innerHTML=crumbsHtml(0);while(k<CR.length-1&&box.scrollWidth>box.clientWidth+1){k++;box.innerHTML=crumbsHtml(k)}box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setFolder(b.dataset.c))};
-  fitCr();if(dcur!==''&&matchMedia('(max-width:760px)').matches){const b=$('navbtn');b.classList.add('bk');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';b.setAttribute('aria-label','Back');b.onclick=()=>setFolder(ROOT.dfold[dcur].p||'');$('head').querySelector('h2').textContent=CR[CR.length-1].n}if(!window.__crz){window.__crz=1;addEventListener('resize',()=>fitCr&&fitCr())}
+  fitCr();if(dcur!==''&&matchMedia('(max-width:760px)').matches){const b=$('navbtn');b.classList.add('bk');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';b.setAttribute('aria-label','Back');b.onclick=()=>setFolder(ROOT.dfold[dcur].p||'');}if(!window.__crz){window.__crz=1;addEventListener('resize',()=>fitCr&&fitCr())}
   if(cur){$('kb').onclick=e=>{e.stopPropagation();closePops($('km'));$('km').classList.toggle('hidden')};$('k-ren').onclick=()=>renameItem(dcur);$('k-sh').onclick=()=>act(()=>shareDialog(dcur));
     $('k-del').onclick=()=>delDrive([dcur],ROOT.dfold[dcur].p)}
   const arrow=k=>k==='n'?'':dsort.k===k?(dsort.d>0?' ▲':' ▼'):'';
   $('main').innerHTML=`<div class="dwrap v-${dview}"><div class="dh"><button data-k="n" type="button">Name${arrow('n')}</button><button data-k="s" type="button">Size${arrow('s')}</button><button data-k="d" type="button">Modified${arrow('d')}</button><span></span></div>`+
     (rows.length?'<div class="dlist">'+rows.map(r=>`<div class="dr${dsel.has(r.id)?' sel':''}" data-id="${r.id}"><span class="dn">${r.dir?icFolder(r.id):icFile(r.e)}<span>${esc(r.n)}</span></span><span class="ds">${r.dir?fmt(0):fmt(r.s)}</span><span class="dd">${r.d?new Date(r.d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}</span><span><button class="dl1" type="button" title="More" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button></span></div>`).join('')+'</div>':
-    (dcur===''?'<div class="empty"><b>Open an existing drive or <button type="button" class="lk">create a new one</button></b>Pick a drive from the left to get started. Each drive holds its own files and folders.</div>':'<div class="empty"><b>This '+(cur&&ROOT.dfold[cur.id].p===''?'drive':'folder')+' is empty</b>Upload files, upload a folder, or drop files anywhere on this page. Large files are split into encrypted 24 MB chunks.</div>'))+'</div>';
-  if(dcur===''&&repos.length&&matchMedia('(max-width:760px)').matches){$('main').innerHTML='<div class="mdrives">'+repos.map(r=>`<button type="button" data-id="${r.id}">${icDrive}<span>${esc(r.n)}</span></button>`).join('')+'</div><button type="button" class="mfab" aria-label="New drive"></button>';$('head').querySelector('.mach-head').insertAdjacentHTML('beforeend','<h2>Drive</h2>');
-    $('main').querySelector('.mfab').onclick=e=>{e.stopPropagation();newRepo()};
-    $('main').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>setFolder(b.dataset.id))}
-  const lk=$('main').querySelector('.empty .lk');if(lk)lk.onclick=newRepo;
+    '<div class="empty"><b>'+(cur?'This folder is empty':'Your drive is empty')+'</b>Upload files, upload a folder, or drop files anywhere on this page. Large files are split into encrypted 24 MB chunks.</div>')+'</div>';
   $('main').querySelectorAll('.dh button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;dsort=dsort.k===k?{k,d:-dsort.d}:{k,d:1};build(true)});
   $('main').querySelectorAll('.dr').forEach(r=>{const id=r.dataset.id;let lp=0,lpd=false;
     const b=r.querySelector('.dl1');if(b)b.onclick=e=>{e.stopPropagation();closeCtx();dsel.clear();dsel.add(id);danchor=id;syncD();const q=b.getBoundingClientRect();ctxMenu(q.right-200,q.bottom+4)};
@@ -1493,7 +1510,7 @@ async function buildDrive(keep){
     r.onclick=e=>{if(lpd){lpd=false;return}if(e.shiftKey&&danchor){e.preventDefault();rangeD(id);return}
       closeCtx();if(e.ctrlKey||e.metaKey||dsel.size){toggleD(id);return}
       if(id[0]==='f')setFolder(id);else openFile(DENT.get(id))}});
-  if(dcur!==''&&MOB()){const m=document.createElement('div');m.className='mbar';const g=dview==='grid';
+  if(MOB()){const m=document.createElement('div');m.className='mbar';const g=dview==='grid';
     m.innerHTML=`<button type="button" class="srt">Name ${dsort.k==='n'&&dsort.d<0?'↓':'↑'}</button><button type="button" data-v="list" aria-label="List view" aria-pressed="${!g}">☰</button><button type="button" data-v="grid" aria-label="Grid view" aria-pressed="${g}">▦</button>`;
     m.querySelector('.srt').onclick=()=>{dsort={k:'n',d:dsort.k==='n'?-dsort.d:1};build(true)};
     m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{dview=b.dataset.v;build(true)});$('main').prepend(m)}
@@ -1802,6 +1819,7 @@ async function openShare(){
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 {const I={d:'M3 6.5h6l2 2.5h10v10.5H3z',p:'M4 5h16v14H4zM4 17l5-5 4 4 2.5-2.5L20 17',s:'M9 11a3 3 0 100-6 3 3 0 000 6zM3.5 19c0-3.3 2.5-5 5.5-5s5.5 1.7 5.5 5M16 6a3 3 0 010 5.5M17 14.5c2.2.5 3.5 2 3.5 4.5',g:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5'};
   const n=document.createElement('nav');n.id='bnav';n.innerHTML=[['d','Drive'],['p','Photos'],['s','Shared'],['g','Settings']].map(([k,t])=>`<button type="button" data-n="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${I[k]}"/></svg>${t}</button>`).join('');$('app').append(n);
+  new MutationObserver(()=>{if($('set').classList.contains('hidden'))mark(space==='photos'?'p':'d')}).observe($('set'),{attributes:true,attributeFilter:['class']});
   const mark=k=>n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.n===k));mark('d');
   n.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.n,set=$('set');closePops();closeCtx();
     if(k==='s'||k==='g'){set.classList.toggle('sh',k==='s');setTab(k==='s'?'sh':'acc');set.classList.remove('hidden');return mark(k)}
