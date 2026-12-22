@@ -766,16 +766,21 @@ body:not(.guest) #set #set-x,body:not(.guest) #set .st-nav [data-t=sh],#set.sh .
 body:not(.guest) #app{padding-left:94px}
 body:not(.guest) #app #bnav{top:14px;bottom:14px;left:14px;width:80px;padding:10px 0}
 body:not(.guest) #app #set{top:14px;right:14px;bottom:14px;left:108px;background:var(--card)}
-body:not(.guest) #app #bnav button{justify-self:center;align-self:center;align-content:center;width:64px;height:60px;padding:0;gap:4px;border-radius:10px!important}
+body:not(.guest) #app #bnav button{justify-self:center;align-self:center;align-content:center;width:64px;height:64px;padding:0;gap:4px;border-radius:0!important}
 body:not(.guest) #app #bnav button:last-child{margin-top:auto}
 body:not(.guest) #app #bnav button svg{width:56px;height:26px;padding:2px 0;background:none}
 body:not(.guest) #app #bnav button:hover{background:var(--panel2)}
 body:not(.guest) #app #bnav button[aria-selected=true]{background:var(--sel);color:var(--ink)}
-body:not(.guest) #app #bnav button[aria-selected=true] svg{color:var(--accent)}
 }
 /* phone: darker bottom bar, inset the root Drive title only */
 @media(max-width:760px){
-body:not(.guest) #app #bnav{background:var(--bg)}
+body:not(.guest) #app #bnav{background:color-mix(in srgb,var(--card) 50%,var(--bg));padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+body:not(.guest) #app{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+body:not(.guest) #app #nbtn,body:not(.guest) #app #bup,body:not(.guest) #app .mfab{bottom:calc(88px + env(safe-area-inset-bottom))}
+body:not(.guest) #app #nmn,body:not(.guest) #app #pmn{bottom:calc(158px + env(safe-area-inset-bottom))}
+body:not(.guest) #app #xf{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+body:not(.guest) #app .mbar{display:none}
+body:not(.guest) #app .dwrap{margin-top:0}
 body:not(.guest) #app .mach-head:has(.crumbs):not(:has(#navbtn.bk,#upbtn)) h2{padding-left:13px}
 }
 </style></head><body>
