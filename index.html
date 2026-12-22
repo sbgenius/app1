@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" translate="no" class="notranslate"><head><meta charset="utf-8">
 <meta name="google" content="notranslate"><meta name="color-scheme" content="dark"><meta name="format-detection" content="telephone=no">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>gphotos</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101010">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2b2b">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
@@ -819,6 +819,12 @@ html body:not(.guest) #app #bnav button[aria-selected=true]{color:var(--ink);bac
 @media(max-width:760px){html body #app .dwrap .dr>.dt{display:none}}
 #ctx .ctx-i{display:flex;justify-content:space-between;gap:18px;padding:4px 12px;font-size:12px}
 #ctx .ctx-i span{opacity:.65}
+/* phone: no page zoom, lighter top bar */
+html,body{touch-action:pan-x pan-y}
+@media(max-width:760px){
+:root[data-theme=dark] #app .topbar{background:#2b2b2b!important;border-bottom:1px solid rgba(255,255,255,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #app .topbar{background:#2b2b2b!important;border-bottom:1px solid rgba(255,255,255,.08)}}
+}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1717,6 +1723,8 @@ const dvClose=()=>{dvTok++;dvClear();$('dv').classList.add('hidden')},dvGo=d=>{c
 $('dv-x').onclick=dvClose;$('acb').onclick=()=>{setTab('acc');$('set').classList.remove('hidden')};$('set-x').onclick=()=>$('set').classList.add('hidden');addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))$('set').classList.add('hidden')});$('dv').onclick=e=>{if(e.target===$('dv'))dvClose()};$('dv-p').onclick=()=>dvGo(-1);$('dv-nx').onclick=()=>dvGo(1);
 addEventListener('keydown',e=>{if($('dv').classList.contains('hidden')||document.querySelector('dialog[open]'))return;
   if(e.key==='Escape')dvClose();else if(e.key==='ArrowLeft'&&e.target.tagName!=='VIDEO')dvGo(-1);else if(e.key==='ArrowRight'&&e.target.tagName!=='VIDEO')dvGo(1)});
+/* iOS ignores the viewport zoom lock; the PDF viewer's own pinch uses touch events and still works */
+['gesturestart','gesturechange'].forEach(t=>addEventListener(t,e=>e.preventDefault(),{passive:false}));
 /* ---- logout (page reload clears all memory) ---- */
 $('blo').onclick=async()=>{if(await askConfirm('Log out?','You will be signed out and the page will reload.','Log out')){await sess('readwrite',x=>x.delete('cur')).catch(()=>{});location.reload()}};
 
