@@ -918,6 +918,10 @@ html body.guest #app .mach-head .sub{padding:0!important;background:none!importa
 @media(max-width:760px){html body.guest #app #main{padding-left:12px!important;padding-right:12px!important}}
 html body.guest #app .crumbs:empty{display:none}
 html body.guest #app .crumbs .crumb:first-child{padding-left:0}
+/* GitHub token: field and button on one row */
+html body #set #st-tok{flex-direction:row;gap:12px;max-width:580px}
+html body #set #st-tok input{flex:1;width:auto;min-width:0;text-overflow:ellipsis}
+html body #set #st-tok .btn{flex:none;width:auto!important;padding:0 20px;white-space:nowrap}
 </style>
 </head><body>
 
@@ -935,7 +939,7 @@ html body.guest #app .crumbs .crumb:first-child{padding-left:0}
   </form>
   <form class="stack hidden" id="f-pat" autocomplete="off">
     <label>GitHub username<input type="text" id="pt-u" required placeholder="octocat"></label>
-    <label>New GitHub personal access token<input type="text" data-pw id="pt-t" required placeholder="ghp_&hellip;"><small>Classic token with the <b>public_repo</b> scope. It replaces the old token in your vault. Your photos are not touched.</small></label>
+    <label>New GitHub personal access token<input type="text" data-pw id="pt-t" required placeholder="ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"><small>Classic token with the <b>public_repo</b> scope. It replaces the old token in your vault. Your photos are not touched.</small></label>
     <label>Password<input type="text" data-pw id="pt-p" required placeholder="vault password"><small>Used only in this browser to re-encrypt the token. It must be your existing password.</small></label>
     <p class="err" id="pt-e" role="alert"></p><p class="ok" id="pt-ok" role="status"></p>
     <button class="btn primary" id="pt-b" type="submit">Replace token</button>
@@ -943,7 +947,7 @@ html body.guest #app .crumbs .crumb:first-child{padding-left:0}
   </form>
   <form class="stack hidden" id="f-up" autocomplete="off">
     <label id="w2">Worker URL<input type="text" id="su-w" placeholder="https://x.workers.dev"></label>
-    <label>GitHub personal access token<input type="text" data-pw id="su-t" required placeholder="ghp_&hellip;"><small>Classic token with the <b>public_repo</b> scope. It is encrypted here, then stored in the new public repo <b>gphotos</b>.</small></label>
+    <label>GitHub personal access token<input type="text" data-pw id="su-t" required placeholder="ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"><small>Classic token with the <b>public_repo</b> scope. It is encrypted here, then stored in the new public repo <b>gphotos</b>.</small></label>
     <label>Password<input type="text" data-pw id="su-p" minlength="12" required placeholder="long passphrase"><small>12+ characters. The vault is public, so anyone can guess at it offline. It cannot be recovered.</small></label>
     <label>Confirm password<input type="text" data-pw id="su-p2" required placeholder="confirm passphrase"></label>
     <ul class="steps" id="su-s"></ul><p class="err" id="su-e" role="alert"></p><button class="btn primary" id="su-b" type="submit">Create account</button>
@@ -966,7 +970,7 @@ html body.guest #app .crumbs .crumb:first-child{padding-left:0}
 <section class="st-pane" data-p="acc"><h2>Account</h2><p>You stay signed in on this device until you log out.</p><span id="uav" class="hidden"></span><div class="st-row"><span>GitHub username<small id="who"></small></span></div><div class="st-row"><span>End session<small>Reloads the page and clears your keys from memory.</small></span><button class="btn danger" id="blo" type="button">Log out</button></div></section>
 <section class="st-pane hidden" data-p="sh"><h2>Shared links</h2><p>Revoking stops a link from being opened again. Files someone already downloaded stay with them.</p><div id="st-links"></div></section>
 <section class="st-pane hidden" data-p="th"><h2>Theme</h2><p>Your choice is remembered on this device until you log out.</p><div id="st-themes"></div></section>
-<section class="st-pane hidden" data-p="tok"><h2>GitHub token</h2><p>Paste a new classic token with the public_repo scope. It is encrypted here before it is saved, and takes effect within about 30 seconds.</p><form id="st-tok" autocomplete="off"><input type="text" data-pw data-paste="1" id="st-t" required placeholder="ghp_…" aria-label="New GitHub token"><button class="btn primary" type="submit">Save token</button></form></section>
+<section class="st-pane hidden" data-p="tok"><h2>GitHub token</h2><p>Paste a new classic token with the public_repo scope. It is encrypted here before it is saved, and takes effect within about 30 seconds.</p><form id="st-tok" autocomplete="off"><input type="text" data-pw data-paste="1" id="st-t" required placeholder="ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8" aria-label="New GitHub token"><button class="btn primary" type="submit">Save token</button></form></section>
 </div></div></div>
 </div>
 <div id="scrim"></div>
@@ -978,7 +982,7 @@ html body.guest #app .crumbs .crumb:first-child{padding-left:0}
 <dialog id="d-pick" class="auth-card"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title">~/gphotos &mdash; album</div></div><div class="auth-head"><h1><span class="pr">$</span><span>add to album</span><span class="cur"></span></h1></div><form method="dialog" id="f-pick" class="stack"><label>Album<select id="p-s"></select></label><label id="p-nl">New album name<input type="text" id="p-n" maxlength="80"></label><div class="rowb"><button class="btn" type="button" id="p-c">Cancel</button><button class="btn primary" type="submit">Add</button></div></form></dialog>
 <dialog id="d-cf" class="auth-card"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title">~/gphotos &mdash; confirm</div></div><div class="auth-head"><h1><span class="pr">$</span><span id="c-t"></span><span class="cur"></span></h1><p id="c-m"></p></div><form method="dialog" id="f-cf" class="stack"><div class="rowb"><button class="btn" type="button" id="c-n">Cancel</button><button class="btn danger" type="submit" id="c-y">Confirm</button></div></form></dialog>
 <dialog id="d-move" class="auth-card"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title">~/gphotos &mdash; move</div></div><div class="auth-head"><h1><span class="pr">$</span><span>move to</span><span class="cur"></span></h1></div><form method="dialog" id="f-mv" class="stack"><div class="mtree" id="mv-t" role="listbox" aria-label="Destination folder"></div><div class="rowb"><button class="btn" type="button" id="mv-c">Cancel</button><button class="btn primary" type="submit">Move here</button></div></form></dialog>
-<dialog id="d-pat" class="auth-card"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title">~/gphotos &mdash; token</div></div><div class="auth-head"><h1><span class="pr">$</span><span>replace token</span><span class="cur"></span></h1><p>Paste a new classic token with the <b>public_repo</b> scope. It is encrypted in your browser and saved to your vault in place of the old one. Takes effect within about 30 seconds.</p></div><form method="dialog" id="f-ptd" class="stack"><label>New token<input type="text" data-pw id="pt-v" required placeholder="ghp_&hellip;"></label><div class="rowb"><button class="btn" type="button" id="pt-c">Cancel</button><button class="btn primary" type="submit">Save token</button></div></form></dialog>
+<dialog id="d-pat" class="auth-card"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title">~/gphotos &mdash; token</div></div><div class="auth-head"><h1><span class="pr">$</span><span>replace token</span><span class="cur"></span></h1><p>Paste a new classic token with the <b>public_repo</b> scope. It is encrypted in your browser and saved to your vault in place of the old one. Takes effect within about 30 seconds.</p></div><form method="dialog" id="f-ptd" class="stack"><label>New token<input type="text" data-pw id="pt-v" required placeholder="ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"></label><div class="rowb"><button class="btn" type="button" id="pt-c">Cancel</button><button class="btn primary" type="submit">Save token</button></div></form></dialog>
 <dialog id="d-gate" class="auth-card"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title">~/gphotos &mdash; photos locked</div></div><div class="auth-head"><h1><span class="pr">$</span><span>unlock photos</span><span class="cur"></span></h1><p>Enter your password to view photos.</p></div><form method="dialog" id="f-gate" class="stack"><label>Password<input type="text" data-pw id="g-p" autocomplete="off" required placeholder="vault password"></label><p class="err" id="g-e" role="alert"></p><div class="rowb"><button class="btn" type="button" id="g-c">Cancel</button><button class="btn primary" type="submit">Unlock</button></div></form></dialog>
 <div id="busy" class="hidden" role="status" aria-live="polite"><div class="busy-bar" id="busy-bar"><i id="busy-fill"></i></div><div class="busy-card"><b id="busy-t"></b><span id="busy-s"></span></div></div>
 <div id="toast" class="hidden" role="status"></div>
