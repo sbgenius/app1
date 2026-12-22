@@ -783,6 +783,10 @@ body:not(.guest) #app .mbar{display:none}
 body:not(.guest) #app .dwrap{margin-top:0}
 body:not(.guest) #app .mach-head:has(.crumbs):not(:has(#navbtn.bk,#upbtn)) h2{padding-left:13px}
 }
+/* desktop: albums list is its own floating panel */
+@media(min-width:761px){
+body:not(.guest) #app #side{background:var(--card);padding:14px 8px}
+}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
