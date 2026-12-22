@@ -799,6 +799,9 @@ html body:not(.guest) #app #bnav button:hover{color:var(--ink);background:var(--
 html body:not(.guest) #app #bnav button:active svg{transform:scale(.9)}
 html body:not(.guest) #app #bnav button[aria-selected=true]{color:var(--ink);background:var(--sel)}
 @media(min-width:761px){html body:not(.guest) #app #bnav{gap:8px}html body:not(.guest) #app #bnav button:last-child{margin-top:auto}}
+</style><style>
+/* phone: boxed title for Drive / folder name */
+@media(max-width:760px){html body #app #head .mach-head h2{display:inline-block;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;margin:0;padding:6px 14px;border-radius:10px;background:#1db954;color:#06210f}}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1843,46 +1846,25 @@ function sharedDrive(man,exp){
     fitDList()};
   draw('')}
 
-/* recipient side: no account, no token. Every step is listed so a failure can be read off the screen. */
-async function sfetch(url,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
-  try{return await fetch(url,{...o,signal:c.signal})}
-  catch(x){throw Error(`Could not reach ${new URL(url).host} (${c.signal.aborted?'timed out after 20s':x.message})`)}
-  finally{clearTimeout(t)}}
+/* recipient side: no account, no token */
 async function openShare(){
-  $('auth').classList.add('hidden');
-  const d=dlg('Shared with you','<div></div><div style="font-size:13px;text-align:left;overflow-wrap:anywhere"></div>'),f=d.querySelector('form'),box=f.children[0],log=f.children[1],er=f.querySelector('.err');
+  const[u,sec,ticket]=location.hash.slice(3).replace(/%20|%0A|%0D|%E2%80%8B|\s|\u200B/gi,'').split('.');$('auth').classList.add('hidden');
+  const d=dlg('Shared with you','<div>Checking link…</div>'),f=d.querySelector('form'),box=f.querySelector('div'),er=f.querySelector('.err');
   d.oncancel=e=>e.preventDefault();f.querySelector('.rowb').remove();
-  let row,label;
-  const step=t=>{label=t;row=document.createElement('div');row.textContent='… '+t;log.append(row)},
-    pass=n=>{row.textContent='✓ '+label+(n?' ('+n+')':'')},
-    fail=x=>{if(row)row.textContent='✗ '+label;er.textContent=x.message||x.name||'Unknown error'};
   try{
-    step('Browser has what is needed');
-    const miss=[['secure page (https)',window.isSecureContext],['encryption',window.crypto&&crypto.subtle],['unzip (DecompressionStream)',window.DecompressionStream]].filter(x=>!x[1]).map(x=>x[0]);
-    if(miss.length)throw Error('Missing: '+miss.join(', ')+'. Update the browser, or open the link in Chrome or Safari.');pass();
-    step('Link is complete');
-    const raw0=location.hash.slice(3),clean=raw0.replace(/%20|%0A|%0D|%E2%80%8B|\s|\u200B/gi,''),parts=clean.split('.'),[u,sec,ticket]=parts,
-      info=`user "${u}", key ${(sec||'').length}/43 characters, ticket ${(ticket||'').length} characters, total ${clean.length}`;
-    if(!u||!sec||sec.length!==43||!ticket)throw Error('The link is cut off or altered: '+info);pass(info);
-    step('Server is reachable');
-    const o=await sfetch(WORKER+'/open',{method:'POST',body:ticket});pass();
-    step('Server accepts the ticket');
-    if(!o.ok){const t=(await o.text().catch(()=>'')).slice(0,120);
-      throw Error(`${o.status===410?'This link has expired.':'Invalid link.'} Server said ${o.status}${t?': '+t:''}`)}
-    const{h,s,e:exp,m}=await o.json();pass();
-    const get=async(r,a)=>{if(Date.now()>exp)throw Error('This link has expired.');const x=await sfetch(`${WORKER}/s/${u}/${r}/${a}`);if(!x.ok)throw Error(`File server said ${x.status}`+(a==='m'?' (the link may have been revoked)':''));return x.arrayBuffer()};
+    const o=await fetch(WORKER+'/open',{method:'POST',body:ticket});if(!o.ok)throw Error(o.status===410?'This link has expired.':'Invalid link.');
+    const{h,s,e:exp,m}=await o.json();
+    const get=async(r,a)=>{if(Date.now()>exp)throw Error('This link has expired.');const x=await fetch(`${WORKER}/s/${u}/${r}/${a}`);if(!x.ok)throw Error('Not available');return x.arrayBuffer()};
     const show=async pw=>{
-      step('Download the file list');const raw=await get(m,'m');pass();
-      step(s?'Unlock with the password':'Unlock with the link key');
       const key=await shareKey(d64(sec),d64(h),pw,s);
-      const zipped=await unseal(key,raw).catch(()=>{throw Error(s?'Wrong password, or the link was altered.':'The key in the link does not match. The link was altered.')});pass();
-      step('Read the file list');const man=JSON.parse(dec.decode(await gz(new Uint8Array(zipped),0)));pass();
-      step('Show the files');RGET=get;sharedDrive(man,exp);pass();d.close()};
+      const raw=await get(m,'m').catch(()=>{throw Error('This link was revoked.')});
+      const man=JSON.parse(dec.decode(await gz(new Uint8Array(await unseal(key,raw).catch(()=>{throw Error(s?'Wrong password.':'Invalid link.')})),0)));
+      RGET=get;d.close();sharedDrive(man,exp)};
     if(!s)return await show('');
     box.innerHTML='<label>Password<input type="text" data-pw data-paste="1" autocomplete="off" spellcheck="false" style="width:100%"></label><br><button class="btn primary" type="submit">Unlock</button>';
     if(!(window.CSS&&(CSS.supports('-webkit-text-security','disc')||CSS.supports('text-security','disc'))))box.querySelector('input').type='password';
-    f.onsubmit=async ev=>{ev.preventDefault();er.textContent='';try{await show(box.querySelector('input').value)}catch(x){fail(x)}};
-  }catch(x){fail(x)}}
+    f.onsubmit=async ev=>{ev.preventDefault();er.textContent='Opening…';try{await show(box.querySelector('input').value)}catch(x){er.textContent=x.message}};
+  }catch(x){er.textContent=x.message;box.textContent=''}}
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 {const I={d:'<g class="o"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.25 1.6.7L12.3 7.5h6.2A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z"/></g><g class="f"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.25 1.6.7L12.3 7.5h6.2A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z"/></g>',p:'<g class="o"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="9" cy="9" r="1.6"/><path d="M20.5 15l-3.2-3.2a2 2 0 0 0-2.8 0L6 20.2"/></g><g class="f"><path fill-rule="evenodd" stroke="none" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm1 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3 12h13.2l.3-.5v-3l-3-3a1.5 1.5 0 0 0-2.1 0z"/></g>',s:'<g class="o"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g><g class="f"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>',g:'<g class="o"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="f"><path fill-rule="evenodd" d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></g>'};
   const n=document.createElement('nav');n.id='bnav';n.innerHTML=[['d','Drive'],['p','Photos'],['s','Shared'],['g','Settings']].map(([k,t])=>`<button type="button" data-n="${k}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg></button>`).join('');$('app').append(n);
