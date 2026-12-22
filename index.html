@@ -882,7 +882,18 @@ html dialog.auth-card.sx .rowb .btn{width:auto!important;margin:0;font:600 14px 
 html dialog.auth-card.sx .sx-seg{border-radius:10px!important}
 html dialog.auth-card.sx .sx-seg button{border-radius:7px!important}
 html dialog.auth-card.sx .sx-link{border-radius:10px!important}
-</style></head><body>
+</style><style>
+/* themes: folder list stands apart from the surface behind it */
+html[data-skin]:not([data-skin=default]) body #app .dwrap:not(.v-grid){background:var(--bg)!important;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+html[data-skin=latte]:not([data-skin=default]) body #app .dwrap:not(.v-grid),html[data-skin=gruvlight]:not([data-skin=default]) body #app .dwrap:not(.v-grid){background:#fff!important}
+@media(max-width:760px){html[data-skin]:not([data-skin=default]):not([data-skin=latte]):not([data-skin=gruvlight]) body #app .dwrap:not(.v-grid){background:var(--card)!important}}
+/* settings: GitHub token form */
+html body #set #st-tok{display:flex;flex-direction:column;gap:20px;max-width:440px}
+html body #set #st-tok input,html body #set #st-tok .btn{box-sizing:border-box;width:100%;max-width:none;height:48px;margin:0}
+/* share dialog: square edges everywhere, including the strength bar */
+html dialog.auth-card.sx:not(#_),html dialog.auth-card.sx:not(#_) *{border-radius:0!important}
+</style>
+</head><body>
 
 <div id="auth"><div class="auth-card">
   <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><div class="term-title" id="tt">~/gphotos &mdash; locked</div></div>
@@ -1941,7 +1952,7 @@ async function makeShare(id,hours,pw){
 function shareDialog(id){
   const file=id[0]==='d',name=file?DENT.get(id).m.n:ROOT.dfold[id].n;
   const d=dlg('Share '+(file?'file':'folder'),`<fieldset class="sx-f"><legend>Link expires after</legend><div class="sx-seg">${[[1,'1 hour'],[24,'1 day'],[168,'7 days'],[720,'30 days']].map(([h,t])=>`<button type="button" data-h="${h}" aria-pressed="${h===24}">${t}</button>`).join('')}</div></fieldset>
-  <div class="sx-f"><label for="sx-pw">Password <span>Optional</span></label><input id="sx-pw" type="text" data-pw data-paste="1" autocomplete="off" spellcheck="false" placeholder="At least 8 characters"><div class="sx-meter" data-n="0"><i></i></div><small aria-live="polite"></small></div>`);
+  <div class="sx-f"><label for="sx-pw">Password <span>Optional</span></label><input id="sx-pw" type="text" data-pw data-paste="1" autocomplete="off" spellcheck="false" placeholder="Any length"><div class="sx-meter" data-n="0"><i></i></div><small aria-live="polite"></small></div>`);
   d.classList.add('sx');
   const f=d.querySelector('form'),er=d.querySelector('.err'),close=d.querySelector('[data-x]'),inp=f.querySelector('input'),meter=f.querySelector('.sx-meter'),out=f.querySelector('small');
   const sub=document.createElement('p');sub.textContent=name;d.querySelector('.auth-head').append(sub);
@@ -1953,8 +1964,7 @@ function shareDialog(id){
   f.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{hours=+x.dataset.h;f.querySelectorAll('[data-h]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
   const copy=async(btn,text)=>{try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}catch{er.textContent='Copy was blocked by the browser. Allow clipboard access and try again.'}};
   f.onsubmit=async ev=>{ev.preventDefault();if(link)return;
-    const pw=inp.value;if(pw&&pw.length<8){er.textContent='Use at least 8 characters.';return}
-    b.disabled=true;b.textContent='Creating…';er.textContent='';
+    const pw=inp.value;b.disabled=true;b.textContent='Creating…';er.textContent='';
     try{link=await makeShare(id,hours,pw);
       f.querySelectorAll('.sx-f').forEach(x=>x.remove());b.remove();close.textContent='Done';
       d.querySelector('h1').textContent='Link created';
