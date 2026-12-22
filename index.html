@@ -800,8 +800,8 @@ html body:not(.guest) #app #bnav button:active svg{transform:scale(.9)}
 html body:not(.guest) #app #bnav button[aria-selected=true]{color:var(--ink);background:var(--sel)}
 @media(min-width:761px){html body:not(.guest) #app #bnav{gap:8px}html body:not(.guest) #app #bnav button:last-child{margin-top:auto}}
 </style><style>
-/* phone: boxed title for Drive / folder name */
-@media(max-width:760px){html body #app #head .mach-head h2{display:inline-block;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;margin:0;padding:6px 14px;border-radius:10px;background:#1db954;color:#06210f}}
+/* phone: whole top strip in the same colour as the bottom bar */
+@media(max-width:760px){html body #app .topbar{background:color-mix(in srgb,var(--card) 50%,var(--bg))!important}}
 </style></head><body>
 
 <div id="auth"><div class="auth-card">
