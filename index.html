@@ -976,6 +976,22 @@ html body #app .ptools .aq{flex:1;min-width:0;max-width:360px;height:40px;box-si
 html body #app .ptools .jd{position:relative;flex:none;display:flex;align-items:center;height:40px;box-sizing:border-box;padding:0 14px;background:var(--surf);color:var(--ink);border:1px solid var(--line);font:600 13px var(--font);cursor:pointer}
 html body #app .ptools .jd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media(max-width:760px){html body #app .ptools{padding:2px 12px 10px}}
+/* laptop: navigation is a slim top bar instead of the left strip */
+@media(min-width:761px){
+html body:not(.guest) #app:not(#_):not(#__){padding:66px 14px 14px 14px!important;box-sizing:border-box}
+html body:not(.guest) #app:not(#_):not(#__) #bnav{display:flex;flex-direction:row;align-items:stretch;gap:4px;position:fixed;top:0;left:0;right:0;bottom:auto;width:auto;height:52px;padding:0 14px;box-sizing:border-box;border:0;border-bottom:1px solid var(--line)}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n]{display:flex;align-items:center;justify-content:center;width:auto;height:100%;margin:0;padding:0 18px;flex:none;align-self:stretch;background:transparent!important;color:var(--mute)!important;font:700 14px var(--font)}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n]{gap:8px}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n] :is(svg,img){display:block;flex:none;width:20px!important;height:20px!important;padding:0;transform:none}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n="p"] img{width:25px!important;height:25px!important}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n="d"] svg{color:#3b9dff}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n="p"] svg{color:#ff5c8a}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n]::after{content:attr(aria-label)}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n]:hover{color:var(--ink)!important}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n][aria-selected=true]{color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--accent)}
+html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n="g"]{margin-left:auto}
+html body:not(.guest) #app:not(#_):not(#__) #set{top:66px;left:14px;right:14px;bottom:14px}
+}
 </style>
 </head><body>
 
