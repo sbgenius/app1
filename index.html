@@ -1099,6 +1099,17 @@ html body.moving #app #bnav{visibility:hidden!important}
 #mvbar{left:0;right:0;bottom:0;transform:none;width:auto;min-height:72px;border-width:1px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 }
 </style>
+<style>
+html body #app .ptools .jd input{pointer-events:none}
+@media(max-width:760px){
+html body #app:not(#_):has(#sp-p[aria-selected=true]) .mach-head{height:64px!important;min-height:0!important;padding:12px 12px 8px!important;box-sizing:border-box}
+html body #app:not(#_):has(#sp-p[aria-selected=true]) .mach-head h2{padding-left:4px!important;margin:0;line-height:44px}
+html body #app:not(#_):has(#sp-p[aria-selected=true]) .mach-head .sub{display:none}
+html body #app:not(#_):has(#sp-p[aria-selected=true]) .ptools{padding:0 12px 6px!important}
+html body #app:not(#_):has(#sp-p[aria-selected=true]) #main{padding-top:0!important}
+html body #app:not(#_):has(#sp-p[aria-selected=true]) #main>div:first-child>h3.day{margin-top:4px!important;padding-top:4px!important}
+}
+</style>
 </head><body>
 
 <div id="auth"><div class="auth-card">
@@ -2373,7 +2384,7 @@ async function resume(){$('auth').classList.add('hidden');let s;try{s=await sess
 if(location.hash.startsWith('#s='))openShare();else resume();
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script>
-/* phone, Photos: "Jump to date" opens the app's own calendar instead of the system one */
+/* Photos: "Jump to date" opens the app's own calendar instead of the system one */
 {const dlg=document.createElement('dialog');dlg.id='d-cal';dlg.setAttribute('aria-label','Jump to date');document.body.append(dlg);
   let y=0,m=0,months=false;const p2=n=>String(n).padStart(2,'0'),ym=()=>y+'-'+p2(m+1);
   const name=(d,o)=>d.toLocaleDateString(undefined,o);
@@ -2391,7 +2402,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname=
     else if(b.dataset.s){if(months)y+=+b.dataset.s;else{const d=new Date(y,m+ +b.dataset.s,1);y=d.getFullYear();m=d.getMonth()}draw()}
     else if(b.dataset.m){m=+b.dataset.m;months=false;draw()}
     else if(b.dataset.d){dlg.close();if(MONTHS.indexOf(b.dataset.d.slice(0,7))>=MLOAD)toast('Loading older photos\u2026',4000);jumpTo(b.dataset.d)}};
-  document.addEventListener('click',e=>{if(!MOB()||!e.target.closest||!e.target.closest('.ptools .jd'))return;e.preventDefault();e.stopPropagation();
+  document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.ptools .jd'))return;e.preventDefault();e.stopPropagation();
     if(!MONTHS.length){toast('No photos yet',3000);return}
     const [a,b]=MONTHS[0].split('-').map(Number);y=a;m=b-1;months=false;draw();dlg.showModal()},true)}
 </script>
