@@ -1035,6 +1035,27 @@ html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=tr
 html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dr{scroll-snap-align:start}
 }
 </style>
+<style>
+/* phone: list snapping, date scrollbar in Photos, full-screen viewers */
+#dsc{display:none}
+@media(max-width:760px){
+html body #app .dwrap:not(.v-grid) .dlist{scroll-snap-type:y mandatory}
+html body #app .dwrap:not(.v-grid) .dr{scroll-snap-align:start}
+html body #app .ptools .jd{display:none}
+html body #app #dsc{display:block;position:fixed;right:0;z-index:27;width:0;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+html body #app #dsc.on{opacity:1;visibility:visible}
+html body #app #dsc .th{position:absolute;right:0;width:34px;height:52px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-right:0;box-shadow:0 2px 10px rgba(0,0,0,.35);color:var(--ink);font:700 14px/1.1 var(--font);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+html body #app #dsc .lab{position:absolute;right:48px;top:10px;display:none;white-space:nowrap;padding:8px 12px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.35);color:var(--ink);font:700 13px var(--font);pointer-events:none}
+html body #app #dsc.drag .lab{display:block}
+html body #dv{padding:0!important;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #dv .dv-card{width:100%;height:100%;max-height:100%;border:0!important;box-shadow:none;padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+html body #dv .pv-pages{padding:0;gap:8px}
+html body #dv .pv-page{box-shadow:none}
+html body #lb{background:#000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #lb #stage{padding:0!important}
+html body #lb #stage :is(img,video){border-radius:0!important;box-shadow:none!important}
+}
+</style>
 </head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1382,7 +1403,7 @@ function photoTools(){const w=document.createElement('div');w.className='ptools'
   q.onkeydown=e=>{e.stopPropagation();if(e.key!=='Enter'||!albQ.trim())return;const b=items().find(b=>b.style.display!=='none');if(b){albQ='';setView(b.dataset.id)}else toast('No album with that name',4000)};
   d.onclick=()=>{try{d.showPicker()}catch{}};d.onchange=()=>{if(d.value)jumpTo(d.value);d.value=''};filter()}
 /* show the chosen day, or the closest one before it */
-async function jumpTo(date){const tk=++btok;
+async function jumpTo(date,quiet){const tk=++btok;
   try{await fillAlbum();for(let g=0;needMore()&&(!MLOAD||MONTHS[MLOAD-1]>=date.slice(0,7))&&g<5000;g++){await loadMonth();if(tk!==btok)return}}
   catch{toast('Could not load photos',6000);return}
   if(tk!==btok||space!=='photos')return;
@@ -1391,10 +1412,10 @@ async function jumpTo(date){const tk=++btok;
   let h;while(shown<=i){const d=days[shown++],g=mkSection(d);fillSection(g,d);usedPx+=dayPx(d.es.length);h=g.previousElementSibling}
   more(usedPx+det.clientHeight*3);
   const top=Math.max(det.getBoundingClientRect().top,$('head').getBoundingClientRect().bottom);det.scrollTop+=h.getBoundingClientRect().top-top-6;
-  if(days[i].k!==date)toast('No photos on that day, showing the closest date',4000)}
+  if(!quiet&&days[i].k!==date)toast('No photos on that day, showing the closest date',4000)}
 function more(target){while(shown<days.length&&usedPx<target){const d=days[shown++];fillSection(mkSection(d),d);usedPx+=dayPx(d.es.length)}}
 function mkSection(d){const w=document.createElement('div'),h=document.createElement('h3'),g=document.createElement('div');
-  h.className='day';h.textContent=new Date(d.k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});g.className='grid';
+  h.className='day';h.textContent=new Date(d.k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});g.className='grid';w.dataset.k=d.k;
   w.append(h,g);$('main').append(w);return g}
 function fillSection(g,d){
   d.es.forEach(p=>{const i=list.length;list.push(p);const c=document.createElement('div'),im=document.createElement('img');
@@ -1835,7 +1856,7 @@ function fitDList(){const w=document.querySelector('.dwrap:not(.v-grid)'),l=w&&w
   const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(document.body.classList.contains('guest')?18:innerWidth>760?2:13);l.style.maxHeight=Math.max(rh*3,room)+'px';
   /* laptop: a little space after the last file, so the end of the list also lines up at the top */
   l.style.paddingBottom='';const over=l.scrollHeight-l.clientHeight;
-  if(over>0&&innerWidth>760&&!document.body.classList.contains('guest'))l.style.paddingBottom=(rh-over%rh)%rh+'px'}
+  if(over>0&&!document.body.classList.contains('guest'))l.style.paddingBottom=(rh-over%rh)%rh+'px'}
 addEventListener('resize',()=>fitDList());
 function toggleD(id){dsel.has(id)?dsel.delete(id):dsel.add(id);danchor=dsel.size?id:null;syncD();renderDBar()}
 function rangeD(id){const a=DROWS.indexOf(danchor),b=DROWS.indexOf(id);if(a<0||b<0)return toggleD(id);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)dsel.add(DROWS[k]);syncD();renderDBar()}
@@ -1909,7 +1930,7 @@ async function pdfView(data,st,live){
     if(!sc.clientWidth)return;
     const p=pages[cur-1],off=p.el.offsetHeight?(sc.scrollTop-p.el.offsetTop+box.offsetTop)/p.el.offsetHeight:0,
       mx=sc.scrollWidth?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:.5;
-    fit=z===null;scale=fit?Math.min(2,(sc.clientWidth-24)/widest()):Math.min(5,Math.max(.25,z));
+    fit=z===null;scale=fit?Math.min(2,(sc.clientWidth-(innerWidth>760?24:0))/widest()):Math.min(5,Math.max(.25,z));
     gen++;pages.forEach(q=>{q.task&&q.task.cancel();size(q)});
     lab.textContent=Math.round(scale*75)+'%';
     sc.scrollTop=p.el.offsetTop-box.offsetTop+off*p.el.offsetHeight;sc.scrollLeft=mx*sc.scrollWidth-sc.clientWidth/2;
@@ -2289,4 +2310,32 @@ async function resume(){$('auth').classList.add('hidden');let s;try{s=await sess
   try{await load()}catch(x){$('st').textContent='';$('main').innerHTML='<div class="empty"><b>Could not load your files</b>'+esc(x.message)+'</div>'}}
 if(location.hash.startsWith('#s='))openShare();else resume();
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script><script>
+/* phone, Photos: drag the handle on the right edge to move through dates */
+{const app=document.getElementById('app'),el=document.createElement('div');el.id='dsc';
+  el.innerHTML='<div class="lab"></div><div class="th" role="slider" aria-label="Scroll by date">\u25B2<br>\u25BC</div>';app.append(el);
+  const th=el.querySelector('.th'),lab=el.querySelector('.lab');let drag=false,hide=0,wait=0,pick=null,grab=0;
+  const keys=mo=>{const set=view==='all'?null:ALBT[view];return [...new Set(ALL.filter(p=>(!set||set.has(p.tag))&&dk(p.m.d).slice(0,7)===mo).map(p=>dk(p.m.d)))]};
+  const place=()=>{const top=Math.max(document.getElementById('head').getBoundingClientRect().bottom,8)+4,
+    bot=document.getElementById('bnav').getBoundingClientRect().top||innerHeight,h=Math.max(0,bot-top-60);el.style.top=top+'px';el.style.height=h+'px';return h};
+  const setY=f=>{const h=place();th.style.top=lab.style.marginTop=Math.min(1,Math.max(0,f))*h+'px'};
+  const show=()=>{el.classList.add('on');clearTimeout(hide);if(!drag)hide=setTimeout(()=>el.classList.remove('on'),1800)};
+  /* where the list is now, as a position between newest (0) and oldest (1) */
+  const here=()=>{const top=document.getElementById('head').getBoundingClientRect().bottom;
+    const sec=[...document.querySelectorAll('#main [data-k]')].find(x=>x.getBoundingClientRect().bottom>top+40);if(!sec)return 0;
+    const k=sec.dataset.k,i=MONTHS.indexOf(k.slice(0,7)),ds=keys(k.slice(0,7));return (i+Math.max(0,ds.indexOf(k))/(ds.length||1))/(MONTHS.length||1)};
+  det.addEventListener('scroll',()=>{if(drag)return;if(!MOB()||space!=='photos'||!MONTHS.length){el.classList.remove('on');return}setY(here());show()},{passive:true});
+  document.getElementById('bnav').addEventListener('click',()=>el.classList.remove('on'));
+  const aim=f=>{const n=MONTHS.length,x=Math.min(n-1e-6,Math.max(0,f*n)),i=Math.floor(x),mo=MONTHS[i],ds=i<MLOAD?keys(mo):[];
+    const day=ds.length?ds[Math.min(ds.length-1,Math.floor((x-i)*ds.length))]:null;pick={f,i,date:day||mo+'-31'};
+    lab.textContent=new Date((day||mo+'-01')+'T12:00:00').toLocaleDateString(undefined,day?{day:'numeric',month:'short',year:'numeric'}:{month:'short',year:'numeric'});
+    clearTimeout(wait);
+    /* holding over a month that is not loaded yet: load it so single days can be picked */
+    if(i>=MLOAD)wait=setTimeout(async()=>{const g=PGEN;try{while(drag&&g===PGEN&&pick.i>=MLOAD&&MLOAD<MONTHS.length)await loadMonth()}catch{return}if(drag&&g===PGEN)aim(pick.f)},250)};
+  th.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();drag=true;pick=null;grab=e.clientY-th.getBoundingClientRect().top;th.setPointerCapture(e.pointerId);el.classList.add('drag');show()});
+  th.addEventListener('pointermove',e=>{if(!drag)return;const h=place(),f=Math.min(1,Math.max(0,(e.clientY-grab-el.getBoundingClientRect().top)/(h||1)));setY(f);aim(f)});
+  const end=()=>{if(!drag)return;drag=false;clearTimeout(wait);el.classList.remove('drag');show();if(pick)jumpTo(pick.date,true)};
+  th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
+  ['click','touchstart'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}))}
+</script>
+</body></html>
