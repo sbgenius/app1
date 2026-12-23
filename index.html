@@ -3,7 +3,7 @@
 <meta name="google" content="notranslate"><meta name="color-scheme" content="dark"><meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>gphotos</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2b2b">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f1f1f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
@@ -922,6 +922,18 @@ html body.guest #app .crumbs .crumb:first-child{padding-left:0}
 html body #set #st-tok{flex-direction:row;gap:12px;max-width:580px}
 html body #set #st-tok input{flex:1;width:auto;min-width:0;text-overflow:ellipsis}
 html body #set #st-tok .btn{flex:none;width:auto!important;padding:0 20px;white-space:nowrap}
+/* phones: top bar, header and page are one continuous colour */
+@media(max-width:760px){
+html,html body,html body #app,html body #set,html body #app .topbar,html body #app .mach-head{background:var(--surf)!important}
+html body #app .topbar{border-bottom:0!important}
+html[data-theme] body #set:not(#_),html[data-theme] body #set:not(#_) :is(div,main,section,aside,header,nav:not(.mbar)):not(#st-themes *):not(.st-themes *){background-color:var(--surf)!important}
+}
+/* phones: bottom menu highlights a box around the icon, not the whole cell */
+@media(max-width:760px){
+html body:not(.guest) #app #bnav button[data-n][data-n],html body:not(.guest) #app #bnav button[data-n][aria-selected=true],html body:not(.guest) #app #bnav button[data-n]:hover{background:none!important}
+html body #app #bnav button[data-n] svg{box-sizing:border-box;width:56px!important;height:40px!important;padding:8px 16px!important;background:none!important;border-radius:0!important}
+html body #app #bnav button[data-n][aria-selected=true] svg{background:rgba(128,128,128,.22)!important}
+}
 </style>
 </head><body>
 
@@ -2050,7 +2062,11 @@ function applySkin(k){
   if(!THEMES[k])k='default';
   const r=document.documentElement;r.dataset.theme=THEMES[k][1];
   if(k==='default')delete r.dataset.skin;else r.dataset.skin=k;
-  document.querySelectorAll('#st-themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+  document.querySelectorAll('#st-themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  /* phone status bar and page share one colour */
+  r.style.removeProperty('--surf');
+  const c=k==='default'?'#1f1f1f':getComputedStyle(r).getPropertyValue('--card').trim();
+  r.style.setProperty('--surf',c);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)}
 const savedSkin=()=>{try{return localStorage.getItem('gphotos-theme')}catch{return null}};
 const saveSkin=k=>{try{k?localStorage.setItem('gphotos-theme',k):localStorage.removeItem('gphotos-theme')}catch{}};
 $('st-themes').innerHTML=Object.entries(THEMES).map(([k,[n,,bg,card,,,ink,,accent]])=>`<button type="button" data-k="${k}" aria-pressed="false"><span style="background:${bg}">${[card,ink,accent].map(c=>`<i style="background:${c}"></i>`).join('')}</span>${n}</button>`).join('');
