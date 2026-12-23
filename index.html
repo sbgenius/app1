@@ -1831,8 +1831,8 @@ async function buildDrive(keep){
 /* list bottom sits a constant 18px above the end of the grey panel; the last row is simply cut off there */
 function fitDList(){const w=document.querySelector('.dwrap:not(.v-grid)'),l=w&&w.querySelector('.dlist');if(!l)return;l.style.maxHeight='';
   const r=l.children[1]||l.children[0];if(!r)return;const rh=r.getBoundingClientRect().height;if(!rh)return;
-  /* constant 18px bottom margin; the last visible row may be clipped */
-  const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(innerWidth>760&&!document.body.classList.contains('guest')?2:18);l.style.maxHeight=Math.max(rh*3,room)+'px';
+  /* bottom margin: on phones it matches the 12px gap above the box; the last visible row may be clipped */
+  const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(document.body.classList.contains('guest')?18:innerWidth>760?2:13);l.style.maxHeight=Math.max(rh*3,room)+'px';
   /* laptop: a little space after the last file, so the end of the list also lines up at the top */
   l.style.paddingBottom='';const over=l.scrollHeight-l.clientHeight;
   if(over>0&&innerWidth>760&&!document.body.classList.contains('guest'))l.style.paddingBottom=(rh-over%rh)%rh+'px'}
