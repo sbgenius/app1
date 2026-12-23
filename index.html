@@ -994,14 +994,27 @@ html body:not(.guest) #app:not(#_):not(#__) #set{top:66px;left:14px;right:14px;b
 }
 </style>
 <style>
-/* laptop: bigger file box, thinner margins */
+/* laptop Drive: one page and one box, everything on a 20px edge. Phones are not affected. */
 @media(min-width:761px){
-html body:not(.guest) #app:not(#_):not(#__):not(#___){padding:58px 6px 6px!important}
-html body:not(.guest) #app:not(#_):not(#__):not(#___) .split{padding:0!important}
-html body:not(.guest) #app:not(#_):not(#__):not(#___) #main{padding-left:6px;padding-right:6px}
-html body:not(.guest) #app:not(#_):not(#__):not(#___) .mach-head{padding-left:16px;padding-right:16px}
-html body:not(.guest) #app:not(#_):not(#__):not(#___) .dwrap{margin-top:6px}
-html body:not(.guest) #app:not(#_):not(#__):not(#___) .dwrap:not(.v-grid) .dlist{max-height:calc(100dvh - 172px)}
+html body:not(.guest) #app:not(#_):not(#__):not(#___){padding:52px 0 0!important}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) #bnav{padding:0 18px}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) #bnav button[data-n][aria-selected=true]{box-shadow:inset 0 -2px 0 var(--ink)}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .split{padding:0 20px 20px!important;height:100%;box-sizing:border-box;grid-template-rows:minmax(0,1fr)}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) :is(#detail,.mach,.topbar,.mach-head,#main){background:var(--bg)!important;border:0}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) #detail{padding:0;overflow:hidden;min-height:0}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .mach{display:flex;flex-direction:column;height:100%;min-height:0}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .topbar{flex:none}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .mach-head{height:auto!important;min-height:76px;align-items:center;padding:14px 0!important}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .mach-head h2{font-size:22px;margin:0}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) #main{flex:1;min-height:0;padding:0!important;overflow:auto}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) #main:has(.dwrap:not(.v-grid)){display:flex;flex-direction:column;overflow:hidden}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap{margin:0}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid){display:flex;flex-direction:column;min-height:0;background:var(--card)!important;border:1px solid var(--line)}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dh{flex:none;height:40px;font-size:12.5px;color:var(--mute);background:transparent}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dlist{flex:0 1 auto;min-height:0;max-height:none}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) :is(.dr,.dh){grid-template-columns:minmax(0,1fr) 130px 110px 150px 72px!important;padding:0 8px 0 16px}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dr{min-height:46px}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 }
 </style>
 </head><body>
