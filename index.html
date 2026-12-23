@@ -1505,7 +1505,7 @@ $('sv').onclick=async()=>{const p=list[cur],d=new Date($('dt').value).getTime();
   b.textContent='Save date'};
 $('la').onclick=()=>addToAlbum([list[cur]]);
 $('lr').onclick=async()=>{const p=list[cur];await removeFromAlbum([p]);closeLb()};
-$('dl').onclick=()=>{const p=list[cur];if(!p.url)return;const a=document.createElement('a');a.href=p.url;a.download=p.m.n;a.click()};
+$('dl').onclick=()=>{const p=list[cur];if(tooBig(p.m.s)||!p.url)return;const a=document.createElement('a');a.href=p.url;a.download=p.m.n;a.click()};
 $('rm').onclick=async()=>{if(await deletePhotos([list[cur]]))closeLb()};
 
 /* ================= DRIVE space: any file, folders, chunked transfers =================
@@ -1623,10 +1623,17 @@ $('dfolder').onchange=async e=>{const fs=[...e.target.files],base=dcur;e.target.
   await act(async()=>{const m=await mkDirs(base,[...new Set(fs.map(dir))]);await uploadDrive(fs.map(f=>({f,p:m['/'+dir(f)]})))})};
 
 /* ---- download: chunks are fetched 2 ahead, decrypted, and streamed straight to disk where the browser allows it ---- */
+/* without a save-to-disk picker the whole file sits in memory, so refuse big ones before fetching anything */
+const MEM_MAX=100*1024*1024;
+function tooBig(size){if(window.showSaveFilePicker||size<=MEM_MAX)return false;
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  askConfirm('File too large for this browser',`This file is ${fmt(size)}. This browser can only download files up to 100 MB. `+
+    (ios?'No browser on iPhone or iPad can save bigger files here, so open this page in Chrome or Edge on a computer.':'Please switch to an up-to-date Chrome or Edge to download it.'),'OK');
+  return true}
 async function dlFile(e,get=dlBuf,prog){
+  if(tooBig(e.m.s))return false;
   let w=null;const parts=[];
   if(window.showSaveFilePicker){try{w=await(await showSaveFilePicker({suggestedName:e.m.n})).createWritable()}catch{return}}
-  else if(e.m.s>1.5*2**30)toast('This browser keeps the whole file in memory while downloading. Chrome or Edge can stream big files to disk.',8000);
   const tr=xf.add(e.m.n,e.m.s,'down'),pq=[];let done=0,nk=0;
   const fill=()=>{while(pq.length<2&&nk<e.c){const k=nk++,p=get(e.r,'c'+k).then(b=>openChunk(e,k,b));p.catch(()=>{});pq.push(p)}};
   try{
