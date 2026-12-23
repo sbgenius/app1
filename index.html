@@ -993,6 +993,17 @@ html body:not(.guest) #app:not(#_):not(#__) #bnav button[data-n="g"]{margin-left
 html body:not(.guest) #app:not(#_):not(#__) #set{top:66px;left:14px;right:14px;bottom:14px}
 }
 </style>
+<style>
+/* laptop: bigger file box, thinner margins */
+@media(min-width:761px){
+html body:not(.guest) #app:not(#_):not(#__):not(#___){padding:58px 6px 6px!important}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) .split{padding:0!important}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) #main{padding-left:6px;padding-right:6px}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) .mach-head{padding-left:16px;padding-right:16px}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) .dwrap{margin-top:6px}
+html body:not(.guest) #app:not(#_):not(#__):not(#___) .dwrap:not(.v-grid) .dlist{max-height:calc(100dvh - 172px)}
+}
+</style>
 </head><body>
 
 <div id="auth"><div class="auth-card">
