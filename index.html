@@ -939,6 +939,19 @@ html body #app:not(#_) #bnav button[data-n],html body #app:not(#_) #bnav button[
 html body #app #bnav button[data-n] :is(svg,img){background:none!important;opacity:.55;transition:transform .15s,opacity .15s}
 html body #app #bnav button[data-n][aria-selected=true] :is(svg,img){opacity:1;transform:scale(1.2)}
 }
+/* phones: tight gallery, four photos across */
+@media(max-width:760px){
+html body #app .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important}
+html body #app .t,html body #app .t.sel{border-radius:0!important}
+html body #app .t .vb{left:3px;bottom:3px;gap:4px;padding:1px 4px;font-size:10px}
+}
+/* other themes: same layering as default (bottom bar darkest, list a step below the page) */
+html[data-skin][data-theme=dark]:not([data-skin=default]){--low:77%;--list:85%}
+html[data-skin][data-theme=light]:not([data-skin=default]){--low:93%;--list:95%}
+html[data-skin]:not([data-skin=default]) body #app:not(#_) .dwrap:not(.v-grid){background:color-mix(in srgb,var(--card) var(--list),#000)!important;border:1px solid var(--line)}
+@media(max-width:760px){
+html[data-skin]:not([data-skin=default]) body #app:not(#_) #bnav{background:color-mix(in srgb,var(--card) var(--low),#000)!important}
+}
 </style>
 </head><body>
 
