@@ -1028,6 +1028,13 @@ html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=tr
 html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dr>.dn>svg.ifo{width:18px!important;height:18px!important}
 }
 </style>
+<style>
+/* laptop Drive: scrolling always stops with a whole file at the top */
+@media(min-width:761px){
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dlist{scroll-snap-type:y mandatory}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .dwrap:not(.v-grid) .dr{scroll-snap-align:start}
+}
+</style>
 </head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1825,7 +1832,10 @@ async function buildDrive(keep){
 function fitDList(){const w=document.querySelector('.dwrap:not(.v-grid)'),l=w&&w.querySelector('.dlist');if(!l)return;l.style.maxHeight='';
   const r=l.children[1]||l.children[0];if(!r)return;const rh=r.getBoundingClientRect().height;if(!rh)return;
   /* constant 18px bottom margin; the last visible row may be clipped */
-  const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(innerWidth>760&&!document.body.classList.contains('guest')?2:18);l.style.maxHeight=Math.max(rh*3,room)+'px'}
+  const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(innerWidth>760&&!document.body.classList.contains('guest')?2:18);l.style.maxHeight=Math.max(rh*3,room)+'px';
+  /* laptop: a little space after the last file, so the end of the list also lines up at the top */
+  l.style.paddingBottom='';const over=l.scrollHeight-l.clientHeight;
+  if(over>0&&innerWidth>760&&!document.body.classList.contains('guest'))l.style.paddingBottom=(rh-over%rh)%rh+'px'}
 addEventListener('resize',()=>fitDList());
 function toggleD(id){dsel.has(id)?dsel.delete(id):dsel.add(id);danchor=dsel.size?id:null;syncD();renderDBar()}
 function rangeD(id){const a=DROWS.indexOf(danchor),b=DROWS.indexOf(id);if(a<0||b<0)return toggleD(id);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)dsel.add(DROWS[k]);syncD();renderDBar()}
