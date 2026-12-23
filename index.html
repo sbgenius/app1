@@ -999,7 +999,7 @@ html body:not(.guest) #app:not(#_):not(#__) #set{top:66px;left:14px;right:14px;b
 html body:not(.guest) #app:not(#_):not(#__):not(#___){padding:52px 0 0!important}
 html body:not(.guest) #app:not(#_):not(#__):not(#___) #bnav{padding:0 18px;border-bottom:0!important}
 html body:not(.guest) #app:not(#_):not(#__):not(#___) #bnav button[data-n][aria-selected=true]{box-shadow:inset 0 -2px 0 var(--ink)}
-html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .split{padding:0 20px 20px!important;height:100%;box-sizing:border-box;grid-template-rows:minmax(0,1fr)}
+html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .split{padding:0 20px 8px!important;height:100%;box-sizing:border-box;grid-template-rows:minmax(0,1fr)}
 html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) :is(#detail,.mach,.topbar,.mach-head,#main){background:var(--bg)!important;border:0}
 html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) #detail{padding:0;overflow:hidden;min-height:0}
 html body:not(.guest) #app:not(#_):not(#__):not(#___):has(#sp-d[aria-selected=true]) .mach{display:flex;flex-direction:column;height:100%;min-height:0}
@@ -1825,7 +1825,7 @@ async function buildDrive(keep){
 function fitDList(){const w=document.querySelector('.dwrap:not(.v-grid)'),l=w&&w.querySelector('.dlist');if(!l)return;l.style.maxHeight='';
   const r=l.children[1]||l.children[0];if(!r)return;const rh=r.getBoundingClientRect().height;if(!rh)return;
   /* constant 18px bottom margin; the last visible row may be clipped */
-  const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-18;l.style.maxHeight=Math.max(rh*3,room)+'px'}
+  const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(innerWidth>760&&!document.body.classList.contains('guest')?2:18);l.style.maxHeight=Math.max(rh*3,room)+'px'}
 addEventListener('resize',()=>fitDList());
 function toggleD(id){dsel.has(id)?dsel.delete(id):dsel.add(id);danchor=dsel.size?id:null;syncD();renderDBar()}
 function rangeD(id){const a=DROWS.indexOf(danchor),b=DROWS.indexOf(id);if(a<0||b<0)return toggleD(id);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)dsel.add(DROWS[k]);syncD();renderDBar()}
