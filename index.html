@@ -957,6 +957,16 @@ html[data-skin]:not([data-skin=default]) body #app:not(#_) #bnav{background:colo
 }
 /* light themes: darken the Shared icon (also when icons/shared.svg is white) */
 html[data-theme=light] body #app #bnav button[data-n="s"] :is(img,svg){filter:brightness(0)}
+/* row actions: download + menu, hugging the right edge on laptop */
+html body #app .dr .dlb{display:none}
+@media(min-width:761px){
+html body #app:not(#_) .dwrap:not(.v-grid) .dr,html body #app:not(#_) .dwrap:not(.v-grid) .dh{grid-template-columns:minmax(0,1fr) 90px 110px 160px 72px;padding-right:6px}
+html body #app:not(#_) .dwrap:not(.v-grid) .dr>span:last-child{display:flex;justify-content:flex-end;align-items:center;gap:4px}
+html body #app:not(#_) .dwrap:not(.v-grid) .dr .dlb{display:grid;place-items:center;padding:0;cursor:pointer}
+html body #app:not(#_) .dwrap:not(.v-grid) .dr :is(.dl1,.dlb){width:30px;height:30px;border:0!important;background:transparent;color:var(--mute);outline:none;box-shadow:none;transform:none}
+html body #app:not(#_) .dwrap:not(.v-grid) .dr :is(.dl1,.dlb):is(:hover,:focus-visible,:active){background:color-mix(in srgb,var(--ink) 11%,transparent)!important;color:var(--ink)}
+html body #app:not(#_) .dwrap:not(.v-grid) .dr :is(.dl1,.dlb):active{background:color-mix(in srgb,var(--ink) 18%,transparent)!important}
+}
 </style>
 </head><body>
 
@@ -1703,10 +1713,11 @@ async function buildDrive(keep){
     $('k-del').onclick=()=>delDrive([dcur],ROOT.dfold[dcur].p)}
   const arrow=k=>k==='n'?'':dsort.k===k?(dsort.d>0?' ▲':' ▼'):'';
   $('main').innerHTML=`<div class="dwrap v-${dview}"><div class="dh"><button data-k="n" type="button">Name${arrow('n')}</button><span>Type</span><button data-k="s" type="button">Size${arrow('s')}</button><button data-k="d" type="button">Modified${arrow('d')}</button><span></span></div>`+
-    (rows.length?'<div class="dlist">'+rows.map(r=>`<div class="dr${dsel.has(r.id)?' sel':''}" data-id="${r.id}"><span class="dn">${r.dir?icFolder(r.id):icFile(r.e)}<span>${esc(r.n)}</span></span><span class="dt">${r.dir?'Folder':esc(xtype(r.n))}</span><span class="ds">${r.dir?fmt(0):fmt(r.s)}</span><span class="dd">${r.d?new Date(r.d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}</span><span><button class="dl1" type="button" title="More" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button></span></div>`).join('')+'</div>':
+    (rows.length?'<div class="dlist">'+rows.map(r=>`<div class="dr${dsel.has(r.id)?' sel':''}" data-id="${r.id}"><span class="dn">${r.dir?icFolder(r.id):icFile(r.e)}<span>${esc(r.n)}</span></span><span class="dt">${r.dir?'Folder':esc(xtype(r.n))}</span><span class="ds">${r.dir?fmt(0):fmt(r.s)}</span><span class="dd">${r.d?new Date(r.d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}</span><span>${r.dir?'':'<button class="dlb" type="button" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button>'}<button class="dl1" type="button" title="More" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button></span></div>`).join('')+'</div>':
     '<div class="empty"><b>'+(cur?'This folder is empty':'Your drive is empty')+'</b>Upload files, upload a folder, or drop files anywhere on this page. Large files are split into encrypted 24 MB chunks.</div>')+'</div>';
   $('main').querySelectorAll('.dh button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;dsort=dsort.k===k?{k,d:-dsort.d}:{k,d:1};build(true)});
   $('main').querySelectorAll('.dr').forEach(r=>{const id=r.dataset.id;let lp=0,lpd=false;
+    const g=r.querySelector('.dlb');if(g)g.onclick=e=>{e.stopPropagation();closeCtx();dlFile(DENT.get(id))};
     const b=r.querySelector('.dl1');if(b)b.onclick=e=>{e.stopPropagation();closeCtx();dsel.clear();dsel.add(id);danchor=id;syncD();const q=b.getBoundingClientRect();ctxMenu(q.right-200,q.bottom+4)};
     /* no checkboxes: right-click / ctrl-click on desktop, long-press on touch */
     r.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;lpd=false;clearTimeout(lp);const x=e.clientX,y=e.clientY;lp=setTimeout(()=>{lpd=true;navigator.vibrate&&navigator.vibrate(12);
@@ -2121,11 +2132,12 @@ function sharedDrive(man,exp){
     $('head').innerHTML=`<div class="mach-head"><div style="min-width:0"><h2>${esc(folder?(cwd?name(cwd):man.n):'Shared file')}</h2><div class="sub"><div class="crumbs">${trail.map(([p,n],i)=>`<button type="button" class="crumb${i===trail.length-1?' cur':''}" data-c="${esc(p)}">${esc(n)}</button>`).join('<i class="sep">/</i>')}</div><span class="cnt">Link expires ${new Date(exp).toLocaleString()}</span></div></div></div>`;
     if(cwd){const u=document.createElement('button');u.type='button';u.id='upbtn';u.className='btn';u.setAttribute('aria-label','Back');u.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';u.onclick=()=>draw(parent(cwd));$('head').firstElementChild.prepend(u)}
     $('head').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>draw(b.dataset.c));
-    const row=(key,icon,n,size,d)=>`<div class="dr" data-key="${esc(key)}"><span class="dn">${icon}<span>${esc(n)}</span></span><span class="dt">${key.startsWith('/')?'Folder':esc(xtype(n))}</span><span class="ds">${size}</span><span class="dd">${d}</span><span>${key.startsWith('/')?'':`<button class="dl1" type="button" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button>`}</span></div>`;
+    const row=(key,icon,n,size,d)=>`<div class="dr" data-key="${esc(key)}"><span class="dn">${icon}<span>${esc(n)}</span></span><span class="dt">${key.startsWith('/')?'Folder':esc(xtype(n))}</span><span class="ds">${size}</span><span class="dd">${d}</span><span>${key.startsWith('/')?'':`<button class="dlb" type="button" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button><button class="dl1" type="button" aria-label="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button>`}</span></div>`;
     $('main').innerHTML='<div class="dwrap v-compact"><div class="dh"><button type="button">Name</button><span>Type</span><button type="button">Size</button><button type="button">Modified</button><span></span></div>'+
       (sub.length+here.length?'<div class="dlist">'+sub.map(p=>row('/'+p,icFolder(),name(p),'','')).join('')+here.map(e=>row(e.tag,icFile(e),e.m.n,fmt(e.m.s),day(e.m.d))).join('')+'</div>':'<div class="empty"><b>This folder is empty</b></div>')+'</div>';
     $('main').querySelectorAll('.dr').forEach(r=>{const k=r.dataset.key;
       r.onclick=()=>k.startsWith('/')?draw(k.slice(1)):openFile(DENT.get(k));
+      const g=r.querySelector('.dlb');if(g)g.onclick=ev=>{ev.stopPropagation();closeCtx();dlFile(DENT.get(k))};
       const b=r.querySelector('.dl1');if(b)b.onclick=ev=>{ev.stopPropagation();closeCtx();
         const m=document.createElement('div');m.id='ctx';m.className='pop';m.innerHTML='<button type="button">Open</button><button type="button">Download</button>';{const e=DENT.get(k);if(MOB())m.insertAdjacentHTML('beforeend',infoRows([['Type',xtype(e.m.n)],['Size',fmt(e.m.s)],['Modified',dayOf(e.m.d)]]))}$('app').append(m);m._t=Date.now();
         const q=b.getBoundingClientRect();m.style.left=Math.max(8,q.right-m.offsetWidth)+'px';m.style.top=Math.max(8,Math.min(q.bottom+4,innerHeight-m.offsetHeight-8))+'px';
