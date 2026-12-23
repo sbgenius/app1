@@ -3,7 +3,7 @@
 <meta name="google" content="notranslate"><meta name="color-scheme" content="dark"><meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>gphotos</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f1f1f">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2b2b">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
@@ -927,6 +927,17 @@ html body #set #st-tok .btn{flex:none;width:auto!important;padding:0 20px;white-
 html,html body,html body #app,html body #set,html body #app .topbar,html body #app .mach-head{background:var(--surf)!important}
 html body #app .topbar{border-bottom:0!important}
 html[data-theme] body #set:not(#_),html[data-theme] body #set:not(#_) :is(div,main,section,aside,header,nav:not(.mbar)):not(#st-themes *):not(.st-themes *){background-color:var(--surf)!important}
+}
+/* phones: top strip stands out slightly from the page in every theme */
+@media(max-width:760px){
+html[data-theme] body #app:not(#_) .topbar,html[data-theme] body #app:not(#_) .mach-head,html[data-theme] body #set:not(#_):not(#__):not(#___) .st-top{background:var(--top)!important}
+html[data-theme] body #app:not(#_) .topbar :is(.mach-head,.mchips),html[data-theme] body #set:not(#_):not(#__):not(#___) .st-top *:not(button){background:transparent!important}
+html[data-theme] body #app:not(#_) .mchips button{background:var(--surf)!important;border:1px solid var(--line)}
+html[data-theme] body #app:not(#_) .mchips button[aria-current=true]{background:color-mix(in srgb,var(--ink) 18%,var(--surf))!important}
+/* bottom menu: only the icon marks the current tab */
+html body #app:not(#_) #bnav button[data-n],html body #app:not(#_) #bnav button[data-n]:is([aria-selected=true],:hover,:active){background:none!important}
+html body #app #bnav button[data-n] :is(svg,img){background:none!important;opacity:.55;transition:transform .15s,opacity .15s}
+html body #app #bnav button[data-n][aria-selected=true] :is(svg,img){opacity:1;transform:scale(1.2)}
 }
 </style>
 </head><body>
@@ -2060,7 +2071,12 @@ function applySkin(k){
   /* phone status bar and page share one colour */
   r.style.removeProperty('--surf');
   const c=k==='default'?'#1f1f1f':getComputedStyle(r).getPropertyValue('--card').trim();
-  r.style.setProperty('--surf',c);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)}
+  r.style.setProperty('--surf',c);
+  /* top strip: the page colour nudged 7% toward the text colour, as default has it */
+  const ink=k==='default'?'#f2f2f2':getComputedStyle(r).getPropertyValue('--ink').trim(),
+    rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),b=rgb(ink),
+    top=k==='default'?'#2b2b2b':'#'+rgb(c).map((v,i)=>Math.round(v+(b[i]-v)*.07).toString(16).padStart(2,'0')).join('');
+  r.style.setProperty('--top',top);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=top)}
 const savedSkin=()=>{try{return localStorage.getItem('gphotos-theme')}catch{return null}};
 const saveSkin=k=>{try{k?localStorage.setItem('gphotos-theme',k):localStorage.removeItem('gphotos-theme')}catch{}};
 $('st-themes').innerHTML=Object.entries(THEMES).map(([k,[n,,bg,card,,,ink,,accent]])=>`<button type="button" data-k="${k}" aria-pressed="false"><span style="background:${bg}">${[card,ink,accent].map(c=>`<i style="background:${c}"></i>`).join('')}</span>${n}</button>`).join('');
