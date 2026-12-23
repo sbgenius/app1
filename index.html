@@ -1068,6 +1068,37 @@ html body :is(#dv,#lb):not(#_):not(#__),html body :is(#dv,#lb):not(#_):not(#__) 
 #d-cal button.now{box-shadow:inset 0 0 0 1px var(--ink)}
 #d-cal .x{width:100%;margin-top:8px;background:var(--panel2)}
 </style>
+<style>
+.ptools .abtn{display:none}
+dialog.sheet{margin:0;padding:0;border:0;border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;width:min(320px,84vw);height:100%;max-width:none;max-height:none;background:var(--card);color:var(--ink);font-family:var(--font);box-sizing:border-box}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);font-size:17px}
+.sheet .x{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:18px}
+.sheet input{margin:10px 12px;height:42px;padding:0 12px;box-sizing:border-box;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:500 14px var(--font)}
+.sheet .ls{flex:1;overflow:auto}
+.sheet .it{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:center;min-height:54px;padding:8px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 15px var(--font);text-align:left;cursor:pointer}
+.sheet .it[hidden]{display:none}
+.sheet .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .it small{color:var(--mute);font-size:13px}
+.sheet .it[aria-current=true]{background:var(--panel2);box-shadow:inset 3px 0 0 var(--ink)}
+.sheet p{padding:0 16px;color:var(--mute);line-height:1.6}
+#d-add.sheet{margin:auto;inset:0;width:min(360px,calc(100vw - 24px));height:max-content;max-height:70vh;border:1px solid var(--line)}
+#mvbar{position:fixed;z-index:29;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,calc(100vw - 28px));display:flex;align-items:center;gap:8px;padding:10px 12px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);font-family:var(--font);color:var(--ink)}
+#mvbar span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}
+#mvbar small{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mvbar button{height:42px;padding:0 14px;border:0;background:var(--panel2);color:var(--ink);font:700 13px var(--font);cursor:pointer}
+#mvbar .ok{background:#3dbb68;color:#fff}
+#mvbar .ok:disabled{opacity:.35;cursor:default}
+body.moving #main .dr.nomove{opacity:.35}
+@media(min-width:761px){html body.moving:not(.guest) #app:not(#_):not(#__):not(#___){padding-bottom:80px!important}}
+@media(max-width:760px){
+html body #app .ptools .abtn{display:block;flex:1;height:40px;background:var(--surf);color:var(--ink);border:1px solid var(--line);font:600 13px var(--font);text-align:left;padding:0 14px}
+html body #app .ptools .aq{display:none}
+html body.moving #app #bnav{visibility:hidden!important}
+#mvbar{left:0;right:0;bottom:0;transform:none;width:auto;min-height:72px;border-width:1px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}
+</style>
 </head><body>
 
 <div id="auth"><div class="auth-card">
@@ -1348,13 +1379,13 @@ function askName(title,val=''){return new Promise(res=>{const d=$('d-name');$('n
 function askConfirm(t,m,y='Confirm'){return new Promise(res=>{const d=$('d-cf');$('c-t').textContent=t;$('c-m').textContent=m;$('c-y').textContent=y;let o=false;
   const done=v=>{if(o)return;o=true;d.close();res(v)};$('c-n').onclick=()=>done(false);d.onclose=()=>done(false);
   $('f-cf').onsubmit=e=>{e.preventDefault();done(true)};d.showModal()})}
-function askPick(){return new Promise(res=>{const d=$('d-pick'),s=$('p-s');
-  const al=Object.entries(ROOT.albums).map(([id,a])=>({id,n:a.n})).sort((x,y)=>x.n.localeCompare(y.n));
-  s.innerHTML=al.map(a=>`<option value="${a.id}">${esc(a.n)}</option>`).join('')+'<option value="">+ New album…</option>';
-  if(view!=='all'||!al.length)s.value='';
-  const sync=()=>$('p-nl').classList.toggle('hidden',s.value!=='');s.onchange=sync;sync();$('p-n').value='';let o=false;
-  const done=v=>{if(o)return;o=true;d.close();res(v)};$('p-c').onclick=()=>done(null);d.onclose=()=>done(null);
-  $('f-pick').onsubmit=e=>{e.preventDefault();done(s.value===''?{n:$('p-n').value.trim()}:{tag:s.value})};d.showModal()})}
+function askPick(){return new Promise(res=>{let d=$('d-add');if(!d){d=document.createElement('dialog');d.id='d-add';d.className='sheet';document.body.append(d)}
+  const al=Object.entries(ROOT.albums).filter(([id])=>id!==view).map(([id,a])=>({id,n:a.n,c:a.k||0})).sort((x,y)=>x.n.localeCompare(y.n));
+  d.innerHTML='<div class="sh"><b>Add to album</b><button type="button" class="x" aria-label="Cancel">\u2715</button></div><div class="ls">'+
+    (al.map(a=>`<button type="button" class="it" data-id="${a.id}"><span>${esc(a.n)}</span><small>${a.c}</small></button>`).join('')||'<p>No albums to add to. Make one with New, then New album.</p>')+'</div>';
+  let o=false;const done=v=>{if(o)return;o=true;d.onclose=null;d.close();res(v)};
+  d.querySelector('.x').onclick=()=>done(null);d.onclose=()=>done(null);d.onclick=e=>e.stopPropagation();
+  d.querySelectorAll('.it').forEach(b=>b.onclick=()=>done({tag:b.dataset.id}));d.showModal()})}
 
 /* ---- actions ---- */
 const act=async f=>{try{return await f()}catch(e){toast(e.message,6000)}};
@@ -1407,13 +1438,21 @@ async function build(keep){
   requestAnimationFrame(nudge)}
 let albQ='';
 function photoTools(){const w=document.createElement('div');w.className='ptools';
-  w.innerHTML='<input type="search" class="aq" placeholder="Search albums" aria-label="Search albums" autocomplete="off"><label class="jd">Jump to date<input type="date" aria-label="Jump to date"></label>';
-  $('head').append(w);const q=w.querySelector('.aq'),d=w.querySelector('.jd input');q.value=albQ;
+  w.innerHTML='<button type="button" class="abtn">\u2630 Albums</button><input type="search" class="aq" placeholder="Search albums" aria-label="Search albums" autocomplete="off"><label class="jd">Jump to date<input type="date" aria-label="Jump to date"></label>';
+  $('head').append(w);w.querySelector('.abtn').onclick=showAlbums;const q=w.querySelector('.aq'),d=w.querySelector('.jd input');q.value=albQ;
   const items=()=>[...document.querySelectorAll('#head .mchips button,#list .m-item')];
   const filter=()=>{const t=albQ.trim().toLowerCase();items().forEach(b=>{const a=ROOT.albums[b.dataset.id];b.style.display=!t||(a&&a.n.toLowerCase().includes(t))?'':'none'})};
   q.oninput=()=>{albQ=q.value;filter()};
   q.onkeydown=e=>{e.stopPropagation();if(e.key!=='Enter'||!albQ.trim())return;const b=items().find(b=>b.style.display!=='none');if(b){albQ='';setView(b.dataset.id)}else toast('No album with that name',4000)};
   d.onclick=()=>{try{d.showPicker()}catch{}};d.onchange=()=>{if(d.value)jumpTo(d.value);d.value=''};filter()}
+function showAlbums(){let d=$('d-alb');if(!d){d=document.createElement('dialog');d.id='d-alb';d.className='sheet';document.body.append(d)}
+  const al=Object.entries(ROOT.albums).map(([id,a])=>({id,n:a.n,c:a.k||0})).sort((x,y)=>x.n.localeCompare(y.n)),all=ROOT.segs.reduce((n,s)=>n+s.n,0);
+  d.innerHTML='<div class="sh"><b>Albums</b><button type="button" class="x" aria-label="Close">\u2715</button></div><input type="search" placeholder="Search albums" aria-label="Search albums" autocomplete="off"><div class="ls">'+
+    [{id:'all',n:'All photos',c:all},...al].map(a=>`<button type="button" class="it" data-id="${a.id}" aria-current="${a.id===view}"><span>${esc(a.n)}</span><small>${a.c}</small></button>`).join('')+'</div>';
+  d.querySelector('.x').onclick=()=>d.close();d.onclick=e=>{e.stopPropagation();if(e.target===d&&e.clientX>d.getBoundingClientRect().right)d.close()};
+  const q=d.querySelector('input');q.onkeydown=e=>{if(e.key!=='Escape')e.stopPropagation()};
+  q.oninput=()=>d.querySelectorAll('.it').forEach(b=>b.hidden=!b.firstChild.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
+  d.querySelectorAll('.it').forEach(b=>b.onclick=()=>{d.close();setView(b.dataset.id)});d.showModal();d.querySelector('.x').focus()}
 /* show the chosen day, or the closest one before it */
 async function jumpTo(date,quiet){const tk=++btok;
   try{await fillAlbum();for(let g=0;needMore()&&(!MLOAD||MONTHS[MLOAD-1]>=date.slice(0,7))&&g<5000;g++){await loadMonth();if(tk!==btok)return}}
@@ -1465,7 +1504,7 @@ function renderChrome(){
   $('list').querySelectorAll('.m-item').forEach(b=>b.onclick=()=>{document.body.classList.remove('nav-open');setView(b.dataset.id)});
   $('head').innerHTML=`<div class="mach-head"><button class="btn" id="navbtn" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div style="min-width:0"><h2>${esc(a?a.n:'All photos')}</h2><div class="sub">${cnt} photo${cnt==1?'':'s'}</div></div><span class="sp"></span><div class="kebab-wrap"><button class="btn primary" id="bup" type="button" aria-haspopup="menu">New</button><div class="pop hidden" id="pmn"><button id="pup" type="button">Upload photos</button><button id="pnal" type="button">New album</button></div></div>`+
   (a?`<div class="kebab-wrap"><button class="btn" id="kb" type="button" aria-label="Album options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></svg></button><div class="pop hidden" id="km"><button id="k-ren" type="button">Rename album</button><button class="d" id="k-del" type="button">Delete album</button></div></div>`:'')+'</div>';
-  if(MOB()){const c=document.createElement('div');c.className='mchips';c.innerHTML=items.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x.id===view}">${esc(x.n)}</button>`).join('');$('head').append(c);c.querySelectorAll('button').forEach(b=>b.onclick=()=>setView(b.dataset.id))}
+  if(false){const c=document.createElement('div');c.className='mchips';c.innerHTML=items.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x.id===view}">${esc(x.n)}</button>`).join('');$('head').append(c);c.querySelectorAll('button').forEach(b=>b.onclick=()=>setView(b.dataset.id))}
   $('navbtn').onclick=()=>document.body.classList.add('nav-open');$('bup').onclick=e=>{e.stopPropagation();closePops($('pmn'));$('pmn').classList.toggle('hidden')};$('pup').onclick=()=>{$('pmn').classList.add('hidden');canUp('photos')&&$('file').click()};$('pnal').onclick=()=>{$('pmn').classList.add('hidden');newAlbum()};
   if(a){
     $('kb').onclick=e=>{e.stopPropagation();closePops($('km'));$('km').classList.toggle('hidden')};
@@ -1736,13 +1775,22 @@ async function dlFile(e,get=dlBuf,prog){
   catch(x){if(w)await w.abort().catch(()=>{});tr.end(x.message==='cancelled'?'Cancelled':'Download failed',0)}}
 
 /* ---- folder / file actions ---- */
-function askMove(excl){return new Promise(res=>{const d=$('d-move'),t=$('mv-t'),f=ROOT.dfold,rows=[{id:'',n:'Drive',dp:0}];
-  const walk=(p,dp)=>Object.entries(f).filter(([id,x])=>x.p===p&&!excl.has(id)).sort((a,b)=>a[1].n.localeCompare(b[1].n)).forEach(([id,x])=>{rows.push({id,n:x.n,dp});walk(id,dp+1)});
-  walk('',1);let pick=dcur;
-  const draw=()=>{t.innerHTML=rows.map(r=>`<button type="button" class="mt" role="option" data-id="${r.id}" aria-selected="${r.id===pick}" style="padding-left:${10+r.dp*20}px">${r.id===''?icDrive:icFolder()}<span>${esc(r.n)}</span>${r.id===dcur?'<small>current</small>':''}</button>`).join('');
-    t.querySelectorAll('.mt').forEach(b=>b.onclick=()=>{pick=b.dataset.id;draw()})};
-  draw();let c=false;const done=v=>{if(c)return;c=true;d.close();res(v)};
-  $('mv-c').onclick=()=>done(null);d.onclose=()=>done(null);$('f-mv').onsubmit=e=>{e.preventDefault();done({p:pick})};d.showModal()})}
+/* move mode: browse Drive as usual, then "Move here" */
+let moving=null;
+function askMove(excl,n){return new Promise(res=>{moving&&moving.done(null);
+  const bar=document.createElement('div');bar.id='mvbar';
+  bar.innerHTML=`<span><b>Moving ${n} item${n>1?'s':''}</b><small></small></span><button type="button" class="c">Cancel</button><button type="button" class="ok">Move here</button>`;
+  $('app').append(bar);document.body.classList.add('moving');
+  const src=dcur,ok=bar.querySelector('.ok');
+  const sync=()=>{ok.disabled=dcur===src||excl.has(dcur);bar.querySelector('small').textContent=ok.disabled?'Open a folder':'Into '+(dcur?ROOT.dfold[dcur].n:'Drive');
+    document.querySelectorAll('#main .dr[data-id]').forEach(r=>{const off=r.dataset.id[0]!=='f'||excl.has(r.dataset.id);if(r.classList.contains('nomove')!==off)r.classList.toggle('nomove',off)})};
+  const mo=new MutationObserver(sync);mo.observe($('main'),{childList:true,subtree:true});
+  const block=e=>{const r=e.target.closest&&e.target.closest('#main .dr');if(!r)return;e.stopPropagation();if(e.type!=='pointerdown')e.preventDefault();
+    if(e.type==='click'&&!r.classList.contains('nomove'))setFolder(r.dataset.id)};
+  const types=['click','dblclick','contextmenu','pointerdown','dragstart'];types.forEach(t=>addEventListener(t,block,true));
+  const nav=()=>done(null),done=v=>{if(!moving)return;moving=null;mo.disconnect();types.forEach(t=>removeEventListener(t,block,true));$('bnav').removeEventListener('click',nav);
+    bar.remove();document.body.classList.remove('moving');document.querySelectorAll('.nomove').forEach(r=>r.classList.remove('nomove'));fitDList();res(v)};
+  moving={done};$('bnav').addEventListener('click',nav);bar.querySelector('.c').onclick=()=>done(null);ok.onclick=()=>done({p:dcur});sync();fitDList()})}
 /* in-place naming, like a file manager: the name turns into a text box inside the list */
 function inlineEdit(span,val,selEnd){return new Promise(res=>{
   const inp=document.createElement('input');inp.type='text';inp.className='ie';inp.value=val;inp.maxLength=80;
@@ -1786,8 +1834,10 @@ async function renameItem(id){const f=id[0]==='f',e=f?null:DENT.get(id),cur0=f?R
   if(sp){const dot=!f&&cur0.lastIndexOf('.')>0?cur0.lastIndexOf('.'):0;n=await inlineEdit(sp,cur0,dot)}else n=await askName('Rename',cur0);
   if(!n||n===cur0)return;
   await act(async()=>{await txn(({root,addDSeg})=>f?(root.dfold[id]&&(root.dfold[id].n=n)):addDSeg([{...e,m:{...e.m,n}}]));await reload(true)})}
-async function moveItems(ids){const fol=ids.filter(i=>i[0]==='f'),c=await askMove(descOf(fol,ROOT.dfold));if(!c)return false;
-  return !!await act(async()=>{const src=dcur,tags=ids.filter(i=>i[0]==='d'&&DENT.has(i));
+async function moveItems(ids){const fol=ids.filter(i=>i[0]==='f'),src=dcur,tags=ids.filter(i=>i[0]==='d'&&DENT.has(i));
+  dsel.clear();danchor=null;syncD();renderDBar();
+  const c=await askMove(descOf(fol,ROOT.dfold),fol.length+tags.length);if(!c)return false;
+  return !!await act(async()=>{
     await txn(async({root,addDSeg,old})=>{fol.forEach(i=>{if(root.dfold[i])root.dfold[i].p=c.p});
       if(tags.length&&c.p!==src){const m=await folderMap(root,src),mv=tags.filter(t=>m.has(t)).map(t=>m.get(t));
         if(mv.length){mv.forEach(e=>m.delete(e.tag));await putFolder(root,src,[...m.values()],old);await addDSeg(mv.map(e=>({...e,m:{...e.m,p:c.p}})))}}});
