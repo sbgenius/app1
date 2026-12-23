@@ -967,6 +967,15 @@ html body #app:not(#_) .dwrap:not(.v-grid) .dr :is(.dl1,.dlb){width:30px;height:
 html body #app:not(#_) .dwrap:not(.v-grid) .dr :is(.dl1,.dlb):is(:hover,:focus-visible,:active){background:color-mix(in srgb,var(--ink) 11%,transparent)!important;color:var(--ink)}
 html body #app:not(#_) .dwrap:not(.v-grid) .dr :is(.dl1,.dlb):active{background:color-mix(in srgb,var(--ink) 18%,transparent)!important}
 }
+/* GitHub token: button under the field again */
+html body #set #st-tok{flex-direction:column;max-width:440px}
+html body #set #st-tok input,html body #set #st-tok .btn{flex:none;width:100%!important}
+/* photos: album search and jump to date */
+html body #app .ptools{display:flex;gap:8px;padding:6px 30px 10px}
+html body #app .ptools .aq{flex:1;min-width:0;max-width:360px;height:40px;box-sizing:border-box;padding:0 12px;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:0!important;font:500 14px var(--font)}
+html body #app .ptools .jd{position:relative;flex:none;display:flex;align-items:center;height:40px;box-sizing:border-box;padding:0 14px;background:var(--surf);color:var(--ink);border:1px solid var(--line);font:600 13px var(--font);cursor:pointer}
+html body #app .ptools .jd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:760px){html body #app .ptools{padding:2px 12px 10px}}
 </style>
 </head><body>
 
@@ -1211,7 +1220,7 @@ function thumbUrl(p){return urls[p.tag]||(urls[p.tag]=(async()=>{
   const[a,o,l]=p.th,buf=await packBuf(p.r,a);
   return URL.createObjectURL(new Blob([await unseal(S.key,o==null?buf:buf.slice(o,o+l))],{type:'image/webp'}))})().catch(e=>{delete urls[p.tag];throw e}))}
 const fullBuf=async p=>unseal(S.key,await dlBuf(p.r,p.f));
-const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);try{e.target.src=await thumbUrl(e.target.p);e.target.classList.add('in')}catch{}}),{rootMargin:'300px'});
+const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);try{e.target.src=await thumbUrl(e.target.p);e.target.classList.add('in')}catch{}}),{root:det,rootMargin:'100% 0px'});
 
 /* serialized read-modify-write of the root: always re-reads it first (2 API calls per commit) */
 function txn(fn){const run=tq.catch(()=>{}).then(()=>doTxn(fn));tq=run;return run}
@@ -1282,7 +1291,7 @@ const iconAll='<svg viewBox="0 0 32 32" width="34" height="34"><rect x="2" y="4"
 const PAL=['#FF6B6B','#FFB020','#22C55E','#06B6D4','#8B5CF6','#EC4899'];
 const albIcon=id=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;const c=PAL[h%PAL.length];
   return `<svg viewBox="0 0 32 32" width="34" height="34"><rect x="6" y="2" width="22" height="20" rx="3" fill="${c}" opacity=".35"/><rect x="2" y="7" width="24" height="22" rx="4" fill="${c}"/><circle cx="19" cy="14" r="2.5" fill="#fff" opacity=".9"/><path d="M2 24l7-6 5 4 4-3 8 6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#fff" opacity=".85"/></svg>`};
-function dayPx(n){const w=($('main').clientWidth||640)-60,cols=Math.max(1,Math.floor((w+6)/156)),t=(w-(cols-1)*6)/cols;return 54+Math.ceil(n/cols)*(t+6)}
+function dayPx(n){const mob=MOB(),gap=mob?2:6,w=($('main').clientWidth||640)-(mob?16:60),cols=mob?4:Math.max(1,Math.floor((w+6)/156)),t=(w-(cols-1)*gap)/cols;return 54+Math.ceil(n/cols)*(t+6)}
 function dayGroups(){const src=view==='all'?ALL:ALL.filter(p=>ALBT[view]&&ALBT[view].has(p.tag)),g=[];let c=null;
   for(const p of src){const k=dk(p.m.d);if(!c||c.k!==k){c={k,es:[]};g.push(c)}c.es.push(p)}return g}
 let btok=0,nudging=0;
@@ -1302,7 +1311,29 @@ async function build(keep){
   if(tk!==btok||space!=='photos')return;
   list=[];shown=0;usedPx=0;days=dayGroups();$('main').innerHTML='';
   if(!days.length){$('main').innerHTML=view==='all'?'<div class="empty"><b>No photos yet</b>Tap + to upload photos.</div>':'<div class="empty"><b>This album is empty</b>Open All photos, right-click photos, then choose Add to album. Photos uploaded while this album is open are added to it.</div>';return}
-  more(keep?st+det.clientHeight*1.5:det.clientHeight);if(keep)det.scrollTop=st}
+  more(keep?st+det.clientHeight*3:det.clientHeight*3);if(keep)det.scrollTop=st;
+  /* fetch older months straight away if the screen is not filled yet */
+  requestAnimationFrame(nudge)}
+let albQ='';
+function photoTools(){const w=document.createElement('div');w.className='ptools';
+  w.innerHTML='<input type="search" class="aq" placeholder="Search albums" aria-label="Search albums" autocomplete="off"><label class="jd">Jump to date<input type="date" aria-label="Jump to date"></label>';
+  $('head').append(w);const q=w.querySelector('.aq'),d=w.querySelector('.jd input');q.value=albQ;
+  const items=()=>[...document.querySelectorAll('#head .mchips button,#list .m-item')];
+  const filter=()=>{const t=albQ.trim().toLowerCase();items().forEach(b=>{const a=ROOT.albums[b.dataset.id];b.style.display=!t||(a&&a.n.toLowerCase().includes(t))?'':'none'})};
+  q.oninput=()=>{albQ=q.value;filter()};
+  q.onkeydown=e=>{e.stopPropagation();if(e.key!=='Enter'||!albQ.trim())return;const b=items().find(b=>b.style.display!=='none');if(b){albQ='';setView(b.dataset.id)}else toast('No album with that name',4000)};
+  d.onclick=()=>{try{d.showPicker()}catch{}};d.onchange=()=>{if(d.value)jumpTo(d.value);d.value=''};filter()}
+/* show the chosen day, or the closest one before it */
+async function jumpTo(date){const tk=++btok;
+  try{await fillAlbum();for(let g=0;needMore()&&(!MLOAD||MONTHS[MLOAD-1]>=date.slice(0,7))&&g<5000;g++){await loadMonth();if(tk!==btok)return}}
+  catch{toast('Could not load photos',6000);return}
+  if(tk!==btok||space!=='photos')return;
+  list=[];shown=0;usedPx=0;days=dayGroups();if(!days.length)return;$('main').innerHTML='';
+  let i=days.findIndex(d=>d.k<=date);if(i<0)i=days.length-1;
+  let h;while(shown<=i){const d=days[shown++],g=mkSection(d);fillSection(g,d);usedPx+=dayPx(d.es.length);h=g.previousElementSibling}
+  more(usedPx+det.clientHeight*3);
+  const top=Math.max(det.getBoundingClientRect().top,$('head').getBoundingClientRect().bottom);det.scrollTop+=h.getBoundingClientRect().top-top-6;
+  if(days[i].k!==date)toast('No photos on that day, showing the closest date',4000)}
 function more(target){while(shown<days.length&&usedPx<target){const d=days[shown++];fillSection(mkSection(d),d);usedPx+=dayPx(d.es.length)}}
 function mkSection(d){const w=document.createElement('div'),h=document.createElement('h3'),g=document.createElement('div');
   h.className='day';h.textContent=new Date(d.k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});g.className='grid';
@@ -1323,7 +1354,7 @@ function fillSection(g,d){
 /* more days only once the user starts scrolling (scroll / wheel / touch) and gets near the end */
 async function nudge(){if(!ROOT||space!=='photos'||nudging)return;nudging=1;const tk=btok;
   try{for(;;){if(tk!==btok||space!=='photos')return;
-    if(det.scrollHeight-det.scrollTop-det.clientHeight>=det.clientHeight*1.2)return;
+    if(det.scrollHeight-det.scrollTop-det.clientHeight>=det.clientHeight*2)return;
     if(shown<days.length){more(usedPx+det.clientHeight);continue}
     if(!needMore())return;
     const last=shown?days[shown-1].es.length:0;await loadMonth();if(tk!==btok)return;days=dayGroups();
@@ -1351,7 +1382,7 @@ function renderChrome(){
     $('k-del').onclick=async()=>{if(!await askConfirm(`Delete album "${a.n}"?`,'The photos stay in your library; only the album is removed.','Delete album'))return;
       await act(async()=>{await txn(({root,old})=>{const x=root.albums[view];if(x&&x.s&&x.s.r==='idx'&&x.s.id)old.push(x.s.id);delete root.albums[view]});view='all';await reload()})};
   }
-  renderBar();
+  photoTools();renderBar();
 }
 function toggleSel(tag){
   if(sel.has(tag))sel.delete(tag);else sel.add(tag);
