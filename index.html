@@ -936,8 +936,11 @@ html[data-theme] body #app:not(#_) .mchips button{background:var(--surf)!importa
 html[data-theme] body #app:not(#_) .mchips button[aria-current=true]{background:color-mix(in srgb,var(--ink) 18%,var(--surf))!important}
 /* bottom menu: only the icon marks the current tab */
 html body #app:not(#_) #bnav button[data-n],html body #app:not(#_) #bnav button[data-n]:is([aria-selected=true],:hover,:active){background:none!important}
-html body #app #bnav button[data-n] :is(svg,img){background:none!important;opacity:.55;transition:transform .15s,opacity .15s}
-html body #app #bnav button[data-n][aria-selected=true] :is(svg,img){opacity:1;transform:scale(1.2)}
+html body #app #bnav button[data-n] :is(svg,img){background:none!important;position:relative}
+/* Google Drive style pill behind the current tab's icon */
+html body #app #bnav button[data-n]{position:relative;display:flex;align-items:center;justify-content:center}
+html body #app:not(#_):not(#__) #bnav button[data-n]::before{content:"";position:absolute;left:50%;top:50%;width:64px;height:32px;border-radius:16px!important;transform:translate(-50%,-50%);pointer-events:none}
+html body #app #bnav button[data-n][aria-selected=true]::before{background:color-mix(in srgb,var(--accent) 26%,transparent)}
 }
 /* phones: tight gallery, four photos across */
 @media(max-width:760px){
@@ -954,7 +957,6 @@ html[data-skin]:not([data-skin=default]) body #app:not(#_) #bnav{background:colo
 }
 /* light themes: darken the Shared icon (also when icons/shared.svg is white) */
 html[data-theme=light] body #app #bnav button[data-n="s"] :is(img,svg){filter:brightness(0)}
-@media(max-width:760px){html[data-theme=light] body #app #bnav button[data-n][aria-selected=false] :is(img,svg){opacity:.75}}
 </style>
 </head><body>
 
