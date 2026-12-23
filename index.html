@@ -952,6 +952,9 @@ html[data-skin]:not([data-skin=default]) body #app:not(#_) .dwrap:not(.v-grid){b
 @media(max-width:760px){
 html[data-skin]:not([data-skin=default]) body #app:not(#_) #bnav{background:color-mix(in srgb,var(--card) var(--low),#000)!important}
 }
+/* light themes: darken the Shared icon (also when icons/shared.svg is white) */
+html[data-theme=light] body #app #bnav button[data-n="s"] :is(img,svg){filter:brightness(0)}
+@media(max-width:760px){html[data-theme=light] body #app #bnav button[data-n][aria-selected=false] :is(img,svg){opacity:.75}}
 </style>
 </head><body>
 
