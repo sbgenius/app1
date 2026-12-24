@@ -1929,7 +1929,7 @@ function fitDList(){const w=document.querySelector('.dwrap:not(.v-grid)'),l=w&&w
   const dr=det.getBoundingClientRect(),room=Math.min(dr.bottom,innerHeight)-l.getBoundingClientRect().top-(document.body.classList.contains('guest')?18:innerWidth>760?2:13);l.style.maxHeight=Math.max(rh*3,room)+'px';
   /* laptop: a little space after the last file, so the end of the list also lines up at the top */
   l.style.paddingBottom='';const over=l.scrollHeight-l.clientHeight;
-  if(over>0&&!document.body.classList.contains('guest'))l.style.paddingBottom=(rh-over%rh)%rh+'px'}
+  if(over>0&&innerWidth>760&&!document.body.classList.contains('guest'))l.style.paddingBottom=(rh-over%rh)%rh+'px'}
 addEventListener('resize',()=>fitDList());
 function toggleD(id){dsel.has(id)?dsel.delete(id):dsel.add(id);danchor=dsel.size?id:null;syncD();renderDBar()}
 function rangeD(id){const a=DROWS.indexOf(danchor),b=DROWS.indexOf(id);if(a<0||b<0)return toggleD(id);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)dsel.add(DROWS[k]);syncD();renderDBar()}
@@ -2405,5 +2405,12 @@ if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname=
   document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.ptools .jd'))return;e.preventDefault();e.stopPropagation();
     if(!MONTHS.length){toast('No photos yet',3000);return}
     const [a,b]=MONTHS[0].split('-').map(Number);y=a;m=b-1;months=false;draw();dlg.showModal()},true)}
+</script>
+<style>@media(max-width:760px){body.dend #app :is(#nbtn,.mfab){opacity:0!important;pointer-events:none!important}}</style>
+<script>
+/* phones: the + button steps aside at the end of the Drive list so the last row's menu stays tappable */
+{const chk=()=>{const l=document.querySelector('#main .dwrap:not(.v-grid) .dlist');
+  document.body.classList.toggle('dend',!!l&&l.scrollTop>0&&l.scrollTop+l.clientHeight>=l.scrollHeight-4)};
+  document.addEventListener('scroll',chk,true);new MutationObserver(chk).observe(document.getElementById('main'),{childList:true})}
 </script>
 </body></html>
