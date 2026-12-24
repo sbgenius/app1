@@ -2451,4 +2451,11 @@ function zoomable(box,getImg,watch,opts){
 zoomable($('stage'),()=>{const i=$('big');return i.offsetWidth?i:null},$('nm'),{childList:true});
 zoomable($('dv-stage'),()=>$('dv-stage').querySelector(':scope>img'),$('dv-stage'),{childList:true});
 </script>
+<style>
+/* phones: Drive scrolls without any scrollbar */
+@media(max-width:760px),(pointer:coarse){
+html,body,html body #app,html body #app :is(#detail,#main,.dwrap,.dlist){scrollbar-width:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,#app::-webkit-scrollbar,#app :is(#detail,#main,.dwrap,.dlist)::-webkit-scrollbar{display:none!important;width:0!important}
+}
+</style>
 </body></html>
